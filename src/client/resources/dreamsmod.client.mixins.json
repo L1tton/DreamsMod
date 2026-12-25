@@ -17,7 +17,12 @@
 		"evidence.ShelfRendererMixin",
 		"evidence.TextureTransformMixin",
 		"evidence.WeatherEffectRendererMixin",
-		"evidence.WorldBorderRendererMixin"
+		"evidence.WorldBorderRendererMixin",
+		"reach.EntityRendererReachMixin",
+		"reach.HudReachMixin",
+		"reach.LivingEntityRendererReachMixin",
+		"reach.LocalPlayerReachMixin",
+		"reach.MinecraftReachMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
