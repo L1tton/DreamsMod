@@ -1,7 +1,9 @@
 package com.l1tton.dreamsmod.feature.rng;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+
 /**
- * Common bootstrap stub owned by the {@code rng} module.
+ * Common bootstrap for the {@code rng} module ("1.4 Independent Probability Modifiers").
  * Invoked once during {@code DreamsMod.onInitialize()}.
  */
 public final class RngModuleBootstrap {
@@ -9,6 +11,7 @@ public final class RngModuleBootstrap {
 	}
 
 	public static void init() {
-		// Implemented by rng in Phase 2
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> EndermanSpawnScaler.clearCache());
+		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> EndermanSpawnScaler.clearCache());
 	}
 }
