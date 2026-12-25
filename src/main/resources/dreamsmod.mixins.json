@@ -2,7 +2,16 @@
 	"required": true,
 	"package": "com.l1tton.dreamsmod.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": [],
+	"mixins": [
+		"movement.ApplyEntityImpulseMixin",
+		"movement.EntityFluidInteractionMixin",
+		"movement.EntityMovementMixin",
+		"movement.FireworkRocketMovementMixin",
+		"movement.LivingEntityMovementMixin",
+		"movement.PlayerMovementMixin",
+		"movement.ServerExplosionMixin",
+		"movement.TridentItemMovementMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

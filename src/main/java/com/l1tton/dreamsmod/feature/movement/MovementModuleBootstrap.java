@@ -1,7 +1,9 @@
 package com.l1tton.dreamsmod.feature.movement;
 
+import com.l1tton.dreamsmod.state.TargetPlayerManager;
+
 /**
- * Common bootstrap stub owned by the {@code move-combat} module.
+ * Common bootstrap for the {@code move-combat} module.
  * Invoked once during {@code DreamsMod.onInitialize()}.
  */
 public final class MovementModuleBootstrap {
@@ -9,6 +11,6 @@ public final class MovementModuleBootstrap {
 	}
 
 	public static void init() {
-		// Implemented by move-combat in Phase 2
+		TargetPlayerManager.registerPlayerStateListener(MovementAttributeApplier::syncPlayerAttributes);
 	}
 }
