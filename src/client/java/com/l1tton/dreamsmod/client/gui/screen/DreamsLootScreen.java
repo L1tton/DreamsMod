@@ -245,7 +245,12 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 		this.refreshHeaderAndFooterStates();
 
 		if (this.pickerOverlay != null) {
-			this.pickerOverlay.resize(this.width, this.height);
+			if (this.lockedLayout) {
+				this.pickerOverlay.clearFocus();
+				this.pickerOverlay = null;
+			} else {
+				this.pickerOverlay.resize(this.width, this.height);
+			}
 		}
 	}
 
@@ -490,6 +495,10 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 			this.width,
 			this.height,
 			bonusDto -> {
+				if (DreamUiStyle.isReadOnlyLocked()) {
+					this.pickerOverlay = null;
+					return;
+				}
 				PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
 				LootTableOverride existing = cfg.getLootOverride(tableId);
 				if (existing == null) {
@@ -580,6 +589,15 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 				row.flushPending();
 			}
 		}
+	}
+
+	@Override
+	public void removed() {
+		if (this.pickerOverlay != null) {
+			this.pickerOverlay.clearFocus();
+			this.pickerOverlay = null;
+		}
+		super.removed();
 	}
 
 	@Override

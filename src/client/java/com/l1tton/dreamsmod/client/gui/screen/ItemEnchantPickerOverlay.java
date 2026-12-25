@@ -361,6 +361,10 @@ public final class ItemEnchantPickerOverlay {
 		);
 	}
 
+	public void clearFocus() {
+		this.setFocusedWidget(null);
+	}
+
 	private void setFocusedWidget(@Nullable GuiEventListener target) {
 		if (this.focusedWidget != target) {
 			if (this.focusedWidget != null) {

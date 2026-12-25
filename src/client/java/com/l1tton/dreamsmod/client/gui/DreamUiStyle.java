@@ -7,7 +7,6 @@ import com.l1tton.dreamsmod.config.ModuleSpec;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -143,17 +142,11 @@ public final class DreamUiStyle {
 	}
 
 	/**
-	 * Immediately refreshes chunks, nether/overworld map textures, and world border after toggling
-	 * coordinate-shield options without disconnecting or reloading resource packs.
+	 * Delegates world visual refresh (chunks, map textures, world border) to the registered
+	 * {@link ClientConfigBridge#triggerVisualRefresh()} callback bound by {@code EvidenceClientBootstrap}.
 	 */
 	public static void refreshWorldVisuals() {
 		ClientConfigBridge.triggerVisualRefresh();
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.level != null) {
-			mc.levelExtractor.allChanged();
-			mc.getMapTextureManager().resetData();
-			mc.levelRenderer.worldBorderRenderer().invalidate();
-		}
 	}
 
 	/**
