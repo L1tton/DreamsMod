@@ -1,5 +1,16 @@
 {
 	"mod.dreamsmod.name": "DreamsMod",
 	"key.category.dreamsmod.main": "DreamsMod",
-	"key.dreamsmod.open_panel": "打开 DreamsMod 主面板"
+	"key.dreamsmod.open_panel": "打开 DreamsMod 主面板",
+	"gui.dreamsmod.pillar.params": "一、参数修改",
+	"gui.dreamsmod.pillar.evidence": "二、证据隐藏",
+	"gui.dreamsmod.btn.dream_settings": "Dream 的设置",
+	"gui.dreamsmod.btn.dream_recommended": "Dream 推荐",
+	"gui.dreamsmod.btn.reset_default": "恢复默认",
+	"gui.dreamsmod.btn.reset": "重置",
+	"gui.dreamsmod.btn.done": "完成",
+	"gui.dreamsmod.btn.back_hub": "< 主面板",
+	"gui.dreamsmod.auth.singleplayer": "目标: 本地玩家 (已生效)",
+	"gui.dreamsmod.auth.multiplayer_target": "目标: %s (仅目标生效)",
+	"gui.dreamsmod.auth.multiplayer_readonly": "未列入服务端 /dreamsmod target 名单 (只读预览，猎人保持原版)"
 }

@@ -1,5 +1,16 @@
 {
 	"mod.dreamsmod.name": "DreamsMod",
 	"key.category.dreamsmod.main": "DreamsMod",
-	"key.dreamsmod.open_panel": "Open DreamsMod Panel"
+	"key.dreamsmod.open_panel": "Open DreamsMod Panel",
+	"gui.dreamsmod.pillar.params": "1. Parameter Tweaks",
+	"gui.dreamsmod.pillar.evidence": "2. Evidence Hiding",
+	"gui.dreamsmod.btn.dream_settings": "Dream's Settings",
+	"gui.dreamsmod.btn.dream_recommended": "Dream Recommended",
+	"gui.dreamsmod.btn.reset_default": "Reset Default",
+	"gui.dreamsmod.btn.reset": "Reset",
+	"gui.dreamsmod.btn.done": "Done",
+	"gui.dreamsmod.btn.back_hub": "< Hub",
+	"gui.dreamsmod.auth.singleplayer": "Target: Local Player (Active)",
+	"gui.dreamsmod.auth.multiplayer_target": "Target: %s (Active)",
+	"gui.dreamsmod.auth.multiplayer_readonly": "Not in server /dreamsmod target list (Read-only preview, Hunter stays vanilla)"
 }

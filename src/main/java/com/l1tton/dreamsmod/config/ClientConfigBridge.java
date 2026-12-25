@@ -1,0 +1,130 @@
+package com.l1tton.dreamsmod.config;
+
+import com.l1tton.dreamsmod.config.loot.LootTableSummaryDto;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Common-safe bridge holding the local client's config, authorization status, and loot catalog.
+ * Contains ZERO references to {@code net.minecraft.client.*} so common mixins (e.g. BlockStateBase.getOffset,
+ * LivingEntity movement) can safely query local client authorization and config on both client and dedicated server.
+ */
+public final class ClientConfigBridge {
+	private static final PlayerDreamsConfig CLIENT_CONFIG = new PlayerDreamsConfig();
+	private static volatile ClientAuthState authState = ClientAuthState.MULTIPLAYER_READONLY;
+	private static volatile String authDisplayName = "";
+	private static volatile boolean multiplayerOrPublished = false;
+	private static volatile List<LootTableSummaryDto> lootCatalog = List.of();
+
+	private static final CopyOnWriteArrayList<Runnable> CLIENT_CHANGE_LISTENERS = new CopyOnWriteArrayList<>();
+	private static final CopyOnWriteArrayList<Runnable> LOOT_CATALOG_LISTENERS = new CopyOnWriteArrayList<>();
+	private static volatile @Nullable Runnable syncToServerAction;
+	private static volatile @Nullable Runnable visualRefreshAction;
+
+	private ClientConfigBridge() {
+	}
+
+	public static PlayerDreamsConfig getConfig() {
+		return CLIENT_CONFIG;
+	}
+
+	public static ClientAuthState getAuthState() {
+		return authState;
+	}
+
+	public static boolean isClientAuthorized() {
+		return authState.isAuthorized();
+	}
+
+	public static String getAuthDisplayName() {
+		return authDisplayName;
+	}
+
+	public static boolean isMultiplayerOrPublished() {
+		return multiplayerOrPublished;
+	}
+
+	public static void updateAuthState(ClientAuthState newState, String displayName, boolean isMultiplayerOrPublished) {
+		authState = newState == null ? ClientAuthState.MULTIPLAYER_READONLY : newState;
+		authDisplayName = displayName == null ? "" : displayName;
+		multiplayerOrPublished = isMultiplayerOrPublished;
+		notifyClientChanged();
+	}
+
+	public static void resetOnDisconnect() {
+		authState = ClientAuthState.MULTIPLAYER_READONLY;
+		authDisplayName = "";
+		multiplayerOrPublished = false;
+		lootCatalog = List.of();
+		notifyClientChanged();
+		notifyLootCatalogChanged();
+	}
+
+	public static List<LootTableSummaryDto> getLootCatalog() {
+		return lootCatalog;
+	}
+
+	public static void setLootCatalog(List<LootTableSummaryDto> tables) {
+		lootCatalog = tables == null ? List.of() : List.copyOf(tables);
+		notifyLootCatalogChanged();
+	}
+
+	public static void addClientChangeListener(Runnable listener) {
+		if (listener != null) {
+			CLIENT_CHANGE_LISTENERS.add(listener);
+		}
+	}
+
+	public static void addLootCatalogListener(Runnable listener) {
+		if (listener != null) {
+			LOOT_CATALOG_LISTENERS.add(listener);
+		}
+	}
+
+	public static void setSyncToServerAction(@Nullable Runnable action) {
+		syncToServerAction = action;
+	}
+
+	public static void setVisualRefreshAction(@Nullable Runnable action) {
+		visualRefreshAction = action;
+	}
+
+	public static void notifyClientChanged() {
+		for (Runnable listener : CLIENT_CHANGE_LISTENERS) {
+			listener.run();
+		}
+	}
+
+	private static void notifyLootCatalogChanged() {
+		for (Runnable listener : LOOT_CATALOG_LISTENERS) {
+			listener.run();
+		}
+	}
+
+	/**
+	 * Saves client config to {@code config/dreamsmod.json}, notifies local listeners (e.g. CoordShieldState),
+	 * and sends a sparse C2S config sync packet if connected and authorized.
+	 * Called by GUI on slider release, edit commit, toggle/cycle/preset/reset, or screen close.
+	 */
+	public static void saveAndSyncToServer() {
+		DreamsConfigStorage.save(CLIENT_CONFIG);
+		notifyClientChanged();
+		Runnable action = syncToServerAction;
+		if (action != null) {
+			action.run();
+		}
+	}
+
+	public static void saveClientConfigOnly() {
+		DreamsConfigStorage.save(CLIENT_CONFIG);
+		notifyClientChanged();
+	}
+
+	public static void triggerVisualRefresh() {
+		Runnable action = visualRefreshAction;
+		if (action != null) {
+			action.run();
+		}
+	}
+}

@@ -1,0 +1,40 @@
+accessWidener v2 official
+
+# === evidence module (4 entries) ===
+accessible	field	net/minecraft/world/CompoundContainer	container1	Lnet/minecraft/world/Container;
+accessible	field	net/minecraft/world/CompoundContainer	container2	Lnet/minecraft/world/Container;
+accessible	field	net/minecraft/world/inventory/AbstractMountInventoryMenu	mount	Lnet/minecraft/world/entity/LivingEntity;
+accessible	field	net/minecraft/world/inventory/PlayerEnderChestContainer	activeChest	Lnet/minecraft/world/level/block/entity/EnderChestBlockEntity;
+
+# === move-combat module (3 entries) ===
+accessible	method	net/minecraft/world/entity/player/Player	canFallAtLeast	(DDD)Z
+accessible	field	net/minecraft/world/entity/LivingEntity	noJumpDelay	I
+accessible	method	net/minecraft/client/Minecraft	startAttack	()Z
+
+# === loot module (26 entries) ===
+accessible	field	net/minecraft/world/level/storage/loot/LootTable	randomSequence	Ljava/util/Optional;
+accessible	field	net/minecraft/world/level/storage/loot/LootTable	pools	Ljava/util/List;
+accessible	field	net/minecraft/world/level/storage/loot/LootTable	modifier	Ljava/util/Optional;
+accessible	method	net/minecraft/world/level/storage/loot/LootTable	<init>	(Lnet/minecraft/util/context/ContextKeySet;Ljava/util/Optional;Ljava/util/List;Ljava/util/Optional;)V
+accessible	method	net/minecraft/world/level/storage/loot/LootPool	<init>	(Ljava/util/List;Ljava/util/Optional;Ljava/util/Optional;Lnet/minecraft/core/Holder;Lnet/minecraft/core/Holder;)V
+accessible	field	net/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer	condition	Ljava/util/Optional;
+accessible	field	net/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer	modifier	Ljava/util/Optional;
+accessible	field	net/minecraft/world/level/storage/loot/entries/UniformContainerBase	weight	I
+accessible	field	net/minecraft/world/level/storage/loot/entries/UniformContainerBase	quality	I
+accessible	field	net/minecraft/world/level/storage/loot/entries/ExpandableContainerBase	expand	Z
+accessible	field	net/minecraft/world/level/storage/loot/entries/CompositeEntryBase	children	Ljava/util/List;
+accessible	field	net/minecraft/world/level/storage/loot/entries/LootItem	item	Lnet/minecraft/core/Holder;
+accessible	method	net/minecraft/world/level/storage/loot/entries/LootItem	<init>	(Lnet/minecraft/core/Holder;IILjava/util/Optional;Ljava/util/Optional;)V
+accessible	method	net/minecraft/world/level/storage/loot/entries/EmptyLootItem	<init>	(IILjava/util/Optional;Ljava/util/Optional;)V
+accessible	field	net/minecraft/world/level/storage/loot/entries/NestedLootTable	value	Lnet/minecraft/core/HolderSet;
+accessible	method	net/minecraft/world/level/storage/loot/entries/NestedLootTable	<init>	(Lnet/minecraft/core/HolderSet;ZIILjava/util/Optional;Ljava/util/Optional;)V
+accessible	field	net/minecraft/world/level/storage/loot/entries/TagEntry	tag	Lnet/minecraft/core/HolderSet;
+accessible	method	net/minecraft/world/level/storage/loot/entries/TagEntry	<init>	(Lnet/minecraft/core/HolderSet;ZIILjava/util/Optional;Ljava/util/Optional;)V
+accessible	field	net/minecraft/world/level/storage/loot/functions/LootItemConditionalFunction	condition	Ljava/util/Optional;
+accessible	field	net/minecraft/world/level/storage/loot/functions/SetItemCountFunction	count	Lnet/minecraft/core/Holder;
+accessible	field	net/minecraft/world/level/storage/loot/functions/SetItemCountFunction	add	Z
+accessible	method	net/minecraft/world/level/storage/loot/functions/SetItemCountFunction	<init>	(Ljava/util/Optional;Lnet/minecraft/core/Holder;Z)V
+accessible	field	net/minecraft/world/level/storage/loot/functions/SequenceFunction	functions	Lnet/minecraft/core/HolderSet;
+accessible	field	net/minecraft/world/level/storage/loot/functions/SetPotionFunction	potion	Lnet/minecraft/core/Holder;
+accessible	field	net/minecraft/world/level/storage/loot/predicates/CompositeLootItemCondition	terms	Lnet/minecraft/core/HolderSet;
+accessible	field	net/minecraft/world/entity/item/ItemEntity	thrower	Lnet/minecraft/world/entity/EntityReference;

@@ -12,6 +12,7 @@
 	},
 	"license": "All-Rights-Reserved",
 	"environment": "*",
+	"accessWidener": "dreamsmod.accesswidener",
 	"entrypoints": {
 		"main": [
 			"com.l1tton.dreamsmod.DreamsMod"
