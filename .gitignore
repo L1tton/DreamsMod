@@ -38,3 +38,6 @@ replay_*.log
 
 # Local decompiled Minecraft sources & assets reference
 /mc-src/
+
+# Local frozen public-web evidence archive (prevent link rot)
+/evidence-archive/
