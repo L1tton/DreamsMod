@@ -2,7 +2,13 @@
 	"required": true,
 	"package": "com.l1tton.dreamsmod.client.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": [],
+	"client": [
+		"reach.EntityRendererReachMixin",
+		"reach.HudReachMixin",
+		"reach.LivingEntityRendererReachMixin",
+		"reach.LocalPlayerReachMixin",
+		"reach.MinecraftReachMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

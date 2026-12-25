@@ -1,14 +1,13 @@
 package com.l1tton.dreamsmod.client.feature.reach;
 
 /**
- * Client bootstrap stub owned by the {@code reach} module.
- * Invoked once during {@code DreamsModClient.onInitializeClient()}.
+ * Client bootstrap owned by the {@code reach} module.
  */
 public final class ReachClientBootstrap {
 	private ReachClientBootstrap() {
 	}
 
 	public static void initClient() {
-		// Implemented by reach in Phase 2
+		// Client reach behavior is driven directly via ReachClientLogic and client reach mixins.
 	}
 }
