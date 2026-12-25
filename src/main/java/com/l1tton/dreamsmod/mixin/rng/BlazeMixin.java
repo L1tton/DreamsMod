@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Blaze;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,10 +27,10 @@ public abstract class BlazeMixin {
 		RandomSource random, double mean, double spread, Operation<Double> original, ServerLevel level
 	) {
 		Blaze self = (Blaze) (Object) this;
-		PlayerDreamsConfig cfg = RngConfigHelper.getConfigIfTarget(self.getTarget());
-		if (cfg == null) {
-			cfg = RngConfigHelper.getNearestTargetConfig(level, self.position());
-		}
+		LivingEntity target = self.getTarget();
+		PlayerDreamsConfig cfg = target != null
+			? RngConfigHelper.getConfigIfTarget(target)
+			: RngConfigHelper.getNearestTargetConfig(level, self.position());
 		if (cfg == null) {
 			return original.call(random, mean, spread);
 		}

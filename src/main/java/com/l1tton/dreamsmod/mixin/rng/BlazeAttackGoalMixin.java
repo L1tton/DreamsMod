@@ -4,7 +4,6 @@ import com.l1tton.dreamsmod.config.PlayerDreamsConfig;
 import com.l1tton.dreamsmod.feature.rng.RngConfigHelper;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.monster.Blaze;
 import org.spongepowered.asm.mixin.Final;
@@ -32,9 +31,6 @@ public abstract class BlazeAttackGoalMixin {
 		RandomSource random, double mean, double spread, Operation<Double> original
 	) {
 		PlayerDreamsConfig cfg = RngConfigHelper.getConfigIfTarget(this.blaze.getTarget());
-		if (cfg == null && this.blaze.level() instanceof ServerLevel serverLevel) {
-			cfg = RngConfigHelper.getNearestTargetConfig(serverLevel, this.blaze.position());
-		}
 		if (cfg == null) {
 			return original.call(random, mean, spread);
 		}
