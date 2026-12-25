@@ -5,7 +5,19 @@
 	"client": [
 		"combat.MinecraftCombatMixin",
 		"combat.MouseHandlerAimMixin",
-		"movement.LocalPlayerMovementMixin"
+		"movement.LocalPlayerMovementMixin",
+		"evidence.BannerRendererMixin",
+		"evidence.ClientLevelTintMixin",
+		"evidence.CloudRendererMixin",
+		"evidence.CompassAngleStateMixin",
+		"evidence.DebugScreenOverlayMixin",
+		"evidence.GameRendererMixin",
+		"evidence.HudMixin",
+		"evidence.MapTextureInstanceMixin",
+		"evidence.ShelfRendererMixin",
+		"evidence.TextureTransformMixin",
+		"evidence.WeatherEffectRendererMixin",
+		"evidence.WorldBorderRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

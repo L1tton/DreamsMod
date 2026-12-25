@@ -14,7 +14,13 @@
 		"movement.LivingEntityMovementMixin",
 		"movement.PlayerMovementMixin",
 		"movement.ServerExplosionMixin",
-		"movement.TridentItemMovementMixin"
+		"movement.TridentItemMovementMixin",
+		"evidence.BiomeEvidenceMixin",
+		"evidence.BlockStateBaseEvidenceMixin",
+		"evidence.GravelFirstDropMixin",
+		"evidence.ServerGamePacketListenerEvidenceMixin",
+		"evidence.ServerPlayerEvidenceMixin",
+		"evidence.SlimeSpawnMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

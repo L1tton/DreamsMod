@@ -1,7 +1,9 @@
 package com.l1tton.dreamsmod.feature.evidence;
 
+import com.l1tton.dreamsmod.state.TargetPlayerManager;
+
 /**
- * Common bootstrap stub owned by the {@code evidence} module.
+ * Common bootstrap for the {@code evidence} module.
  * Invoked once during {@code DreamsMod.onInitialize()}.
  */
 public final class EvidenceModuleBootstrap {
@@ -9,6 +11,12 @@ public final class EvidenceModuleBootstrap {
 	}
 
 	public static void init() {
-		// Implemented by evidence in Phase 2
+		// Reset per-player hysteresis if player state changes (e.g. respawn or target removal)
+		TargetPlayerManager.registerPlayerStateListener(player -> {
+			if (!TargetPlayerManager.isTarget(player) && player instanceof ContainerCloseTrackerDuck duck) {
+				duck.dreamsmod$setCloseSession(null);
+				duck.dreamsmod$setInEndSpikeZone(false);
+			}
+		});
 	}
 }
