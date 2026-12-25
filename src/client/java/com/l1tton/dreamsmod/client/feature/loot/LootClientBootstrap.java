@@ -1,14 +1,14 @@
 package com.l1tton.dreamsmod.client.feature.loot;
 
 /**
- * Client bootstrap stub owned by the {@code loot} module.
- * Invoked once during {@code DreamsModClient.onInitializeClient()}.
+ * Client bootstrap owned by the {@code loot} module.
+ * Maintains the indexed client loot catalog cache synchronized from the server.
  */
 public final class LootClientBootstrap {
 	private LootClientBootstrap() {
 	}
 
 	public static void initClient() {
-		// Implemented by loot in Phase 2
+		ClientLootCatalogIndex.init();
 	}
 }

@@ -2,7 +2,12 @@
 	"required": true,
 	"package": "com.l1tton.dreamsmod.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": [],
+	"mixins": [
+		"loot.LootTableMixin",
+		"loot.PiglinMixin",
+		"loot.PiglinAiMixin",
+		"loot.PlayerInteractMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},
