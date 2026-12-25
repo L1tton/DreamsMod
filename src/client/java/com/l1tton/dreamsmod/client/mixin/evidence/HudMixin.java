@@ -198,16 +198,16 @@ public abstract class HudMixin {
 
 		if (HudClockState.MODE_DISABLED.equals(mode)) {
 			shouldJitter = false;
-		} else if (HudClockState.MODE_TRUE_RANDOM.equals(mode)) {
-			shouldJitter = foodData.getSaturationLevel() <= 0.0F
-				&& Math.floorMod((long) this.tickCount + HudClockState.getFoodPhaseSalt(), (long) period) == 0L;
 		} else if (forceJitter) {
-			// Backward / close-anomaly forced jump: seed isolated RNG ONCE outside the 10-shank loop
-			// so high-refresh frames within the same tick stay identical without disturbing hearts/air RNG.
+			// Backward / close-anomaly forced jump (applies across Normal, True-Random, and Backward modes):
+			// seed isolated RNG ONCE outside the 10-shank loop so high-refresh frames stay identical.
 			shouldJitter = true;
 			jitterRng = HudClockState.foodJitterRandom();
 			long virtualTick = (long) HudClockState.getVirtualJitterIndex() * (long) period;
 			jitterRng.setSeed(virtualTick * 312871L);
+		} else if (HudClockState.MODE_TRUE_RANDOM.equals(mode)) {
+			shouldJitter = foodData.getSaturationLevel() <= 0.0F
+				&& Math.floorMod((long) this.tickCount + HudClockState.getFoodPhaseSalt(), (long) period) == 0L;
 		} else {
 			long effectiveTick = (long) this.tickCount + virtualOffset;
 			shouldJitter = foodData.getSaturationLevel() <= 0.0F

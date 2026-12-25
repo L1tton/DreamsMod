@@ -191,6 +191,11 @@ public final class HudClockState {
 		int step = 1 + SECURE_RANDOM.nextInt(5);
 		virtualJitterIndex += step;
 		virtualHudTickOffset += step * 47L + SECURE_RANDOM.nextInt(37);
+		// Also advance true-random mode clock streams so 2.5.5 close jumps visibly shift
+		// regen wave, low-health hearts, and air bubble parity even when hud_mode is True-Random.
+		trueRandomTickSeed = SECURE_RANDOM.nextLong();
+		regenWaveTick = (regenWaveTick + step * 7) & 0x3FFFFFFF;
+		airPhaseSalt ^= 1;
 		if (walkFoodDelta) {
 			// Zero-mean bounded oscillation: 0 <-> -1 or 0 <-> +1 (never monotonically drains)
 			if (visualFoodDelta == 0) {
