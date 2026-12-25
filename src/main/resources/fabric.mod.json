@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "dreamsmod",
+	"version": "${version}",
+	"name": "DreamsMod",
+	"description": "Minecraft 26.4 Fabric mod for customizable movement, loot tables, combat assist, and visual/world anomaly controls.",
+	"authors": [
+		"L1tton"
+	],
+	"contact": {
+		"sources": "https://github.com/L1tton/DreamsMod"
+	},
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.l1tton.dreamsmod.DreamsMod"
+		],
+		"client": [
+			"com.l1tton.dreamsmod.client.DreamsModClient"
+		]
+	},
+	"mixins": [
+		"dreamsmod.mixins.json",
+		{
+			"config": "dreamsmod.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
