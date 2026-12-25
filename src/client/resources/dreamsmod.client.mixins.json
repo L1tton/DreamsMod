@@ -2,7 +2,20 @@
 	"required": true,
 	"package": "com.l1tton.dreamsmod.client.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": [],
+	"client": [
+		"evidence.BannerRendererMixin",
+		"evidence.ClientLevelTintMixin",
+		"evidence.CloudRendererMixin",
+		"evidence.CompassAngleStateMixin",
+		"evidence.DebugScreenOverlayMixin",
+		"evidence.GameRendererMixin",
+		"evidence.HudMixin",
+		"evidence.MapTextureInstanceMixin",
+		"evidence.ShelfRendererMixin",
+		"evidence.TextureTransformMixin",
+		"evidence.WeatherEffectRendererMixin",
+		"evidence.WorldBorderRendererMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

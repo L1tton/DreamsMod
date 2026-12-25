@@ -2,7 +2,14 @@
 	"required": true,
 	"package": "com.l1tton.dreamsmod.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": [],
+	"mixins": [
+		"evidence.BiomeEvidenceMixin",
+		"evidence.BlockStateBaseEvidenceMixin",
+		"evidence.GravelFirstDropMixin",
+		"evidence.ServerGamePacketListenerEvidenceMixin",
+		"evidence.ServerPlayerEvidenceMixin",
+		"evidence.SlimeSpawnMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},
