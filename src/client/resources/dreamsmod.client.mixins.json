@@ -2,7 +2,11 @@
 	"required": true,
 	"package": "com.l1tton.dreamsmod.client.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": [],
+	"client": [
+		"combat.MinecraftCombatMixin",
+		"combat.MouseHandlerAimMixin",
+		"movement.LocalPlayerMovementMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

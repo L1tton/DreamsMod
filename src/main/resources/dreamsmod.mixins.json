@@ -6,7 +6,15 @@
 		"loot.LootTableMixin",
 		"loot.PiglinMixin",
 		"loot.PiglinAiMixin",
-		"loot.PlayerInteractMixin"
+		"loot.PlayerInteractMixin",
+		"movement.ApplyEntityImpulseMixin",
+		"movement.EntityFluidInteractionMixin",
+		"movement.EntityMovementMixin",
+		"movement.FireworkRocketMovementMixin",
+		"movement.LivingEntityMovementMixin",
+		"movement.PlayerMovementMixin",
+		"movement.ServerExplosionMixin",
+		"movement.TridentItemMovementMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

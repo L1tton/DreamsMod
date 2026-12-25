@@ -1,7 +1,11 @@
 package com.l1tton.dreamsmod.client.feature.movement;
 
+import com.l1tton.dreamsmod.client.feature.combat.AimAssistController;
+import com.l1tton.dreamsmod.client.feature.combat.AutoAttackController;
+import com.l1tton.dreamsmod.config.ClientConfigBridge;
+
 /**
- * Client bootstrap stub owned by the {@code move-combat} module.
+ * Client bootstrap for the {@code move-combat} module.
  * Invoked once during {@code DreamsModClient.onInitializeClient()}.
  */
 public final class MovementClientBootstrap {
@@ -9,6 +13,14 @@ public final class MovementClientBootstrap {
 	}
 
 	public static void initClient() {
-		// Implemented by move-combat in Phase 2
+		ClientConfigBridge.addClientChangeListener(() -> {
+			if (!ClientConfigBridge.isClientAuthorized() || !ClientConfigBridge.getConfig().getBool("aim_on")) {
+				AimAssistController.reset();
+			}
+			if (!ClientConfigBridge.isClientAuthorized()
+				|| "关闭".equals(ClientConfigBridge.getConfig().getCycle("auto_atk"))) {
+				AutoAttackController.reset();
+			}
+		});
 	}
 }
