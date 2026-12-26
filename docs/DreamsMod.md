@@ -85,7 +85,7 @@
 
 ### 二、证据隐藏
 
-> **设计背景总注**：本模块虽向玩家提供了真正用于防种子反推与防时钟鉴伪的实用选项（如「开启防反算屏蔽」「真随机抖动」「关闭云朵移动/附魔光效」），但所有标注 **`（Dream 推荐）`** 的默认选项均严格遵循 **「Dream 实际上干了什么（而不是怎么做最好）」**——即如实还原 Dream 当年**没注意到的原版反推破绽**（如未屏蔽植物坐标偏移与方块纹理旋转）、**隐藏剪辑与备份回档实际暴露出的时钟断层与五大关窗穿帮**，以及**其常驻录制模组的可见特征**。其中第 `1 ~ 6.3` 项源自 **2026 年 10 月** 轰动社区的两大猎人游戏硬核取证调查——**masterwyatt** 的种子逆向纪录片《*I Investigated Dream Faking his Manhunts*》（https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）与 **Dart Spark** 的 103 分钟帧级时钟取证长片《*Dream's "UNCUT" Manhunts Are a Lie*》（https://www.youtube.com/watch?v=WsWNWzSwVUA / B 站熟肉 https://www.bilibili.com/video/BV11Sp56yEzu ，交互式取证图表 https://dartjs.com/joltcracker/dream ；另见 B 站 UP 主 `AnaknSkywkr` 对 1v3 悬赏逃生原片 https://www.youtube.com/watch?v=R7klyFU_6xM 的同类实操打假 https://www.bilibili.com/video/BV19jpB6sE1X 及全事件汇总 https://www.bilibili.com/video/BV1xGnw6vE1o ）；第 `6.4` 项则联合源自 **2021 年 5 月** Dream 本人的 Pastebin 公开自白信及上述两大调查对其定制录制模组 F3 界面的取证抓包。
+> **设计背景总注**：本模块虽向玩家提供了真正用于防种子反推与防时钟鉴伪的实用选项（如「开启防反算屏蔽」「真随机抖动」「关闭云朵移动/附魔光效」），但所有标注 **`（Dream 推荐）`** 的默认选项均严格遵循 **「Dream 实际上干了什么（而不是怎么做最好）」**——即如实还原 Dream 当年**没注意到的原版反推破绽**（如未屏蔽植物坐标偏移与方块纹理旋转、未修改原版死亡 `100 XP` 掉落封顶）、**隐藏剪辑与备份回档实际暴露出的时钟断层与五大关窗穿帮**，以及**其常驻录制模组的可见特征**。其中第 `1 ~ 6.4` 项源自 **2026 年 10 月** 轰动社区的两大猎人游戏硬核取证调查——**masterwyatt** 的种子逆向纪录片《*I Investigated Dream Faking his Manhunts*》（https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）与 **Dart Spark** 的 103 分钟帧级时钟取证长片《*Dream's "UNCUT" Manhunts Are a Lie*》（https://www.youtube.com/watch?v=WsWNWzSwVUA / B 站熟肉 https://www.bilibili.com/video/BV11Sp56yEzu ，交互式取证图表 https://dartjs.com/joltcracker/dream ；另见 B 站 UP 主 `AnaknSkywkr` 对 1v3 悬赏逃生原片 https://www.youtube.com/watch?v=R7klyFU_6xM 的同类实操打假 https://www.bilibili.com/video/BV19jpB6sE1X 及全事件汇总 https://www.bilibili.com/video/BV1xGnw6vE1o ）；第 `6.5` 项则联合源自 **2021 年 5 月** Dream 本人的 Pastebin 公开自白信及上述两大调查对其定制录制模组 F3 界面的取证抓包。
 
 #### 1. 坐标反算
 
@@ -135,11 +135,18 @@
 
 1. 接近黑曜石柱时超过 100 点的经验值会被重置为 100（7 Level）（Dream 推荐）
    - *信源 `[取证破绽/视觉与种子逆向]`*：**masterwyatt**《*I Investigated Dream Faking his Manhunts*》（章节 `10:19 - Dream died in a Manhunt?`，https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ，最初由社区分析者 **Hugh Bear Boris** 发现）。在早期第二部猎人游戏《*Minecraft Speedrunner VS Hunter (SECOND EVER)*》（涉事原片：https://www.youtube.com/watch?v=eDZ-JOqewlA ，对阵 GeorgeNotFound）末地黑曜石柱追逐战中，两人视角在同一刻发生剪辑，切回后 Dream 经验从 **16 级骤降至 7 级零一点（恰好 `100` 点总经验）**——完美吻合 Minecraft 原版玩家死亡掉落经验封顶 `100 XP`（重捡后恰为 `7 级 + 3/7` 经验条）的底层机制，暴露 Dream 实际已在末地死亡并捡回经验重拍、剪去了死亡过程。
-2. 在任何区块生成史莱姆（Dream 推荐）
+2. 玩家死亡经验掉落
+   - 控制目标玩家死亡时的经验球掉落机制，用于隐藏死亡后捡回装备重拍的等级断层破绽或还原原版 `100 XP` 封顶穿帮。
+   - **选项**：**正常（Dream 推荐）** / 关闭 / 原样掉落
+     - **正常（Dream 推荐）**：保持原版玩家死亡经验掉落公式 `min(等级 × 7, 100)`（上限 `100` 点总经验，重捡后卡死在 `7 级 + 3/7` 经验条）——因为 Dream 在早期第二部猎人游戏末地死亡重拍时并未修改原版死亡经验掉落上限，导致 16 级死后捡回经验骤降为 `100 XP` 暴露死亡剪辑。
+     - **关闭**：目标玩家死亡时不掉落任何经验球（`0 XP`），现场不留经验球痕迹。
+     - **原样掉落**：无视原版经验折损与 `100 XP` 封顶，按玩家死前当前真实有效经验（当前等级分段累计经验 + 当前经验条进度点数，不读附魔未扣减的历史 `totalExperience`）`100%` 全额掉落，重拍捡回后等级与经验条与死前分毫不差。
+   - *信源 `[取证破绽/视觉与种子逆向]`*：同上 **masterwyatt**《*I Investigated Dream Faking his Manhunts*》（章节 `10:19 - Dream died in a Manhunt?`，https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）与 **Hugh Bear Boris** 对《*Minecraft Speedrunner VS Hunter (SECOND EVER)*》（https://www.youtube.com/watch?v=eDZ-JOqewlA ）末地 `16 级 -> 7 级 (100 XP)` 原版死亡经验封顶穿帮的取证分析。
+3. 在任何区块生成史莱姆（Dream 推荐）
    - *信源 `[取证破绽/视觉与种子逆向]`*：**masterwyatt**《*I Investigated Dream Faking his Manhunts*》（章节 `31:40 - Impossible Slime Chunks`，https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）。在《*Minecraft Speedrunner VS 5 Hunters FINALE*》（涉事原片：https://www.youtube.com/watch?v=44wLAzydRFU ）等剧集中，Dream 在地下击杀史莱姆获取粘液球（制作粘性活塞飞行器等）；但按破解出的真实世界种子与坐标核算，该位置**并非史莱姆区块（且非沼泽群系）**，原版代码绝无可能自然刷出史莱姆。
-3. 让你首次挖掘沙砾时不会掉落燧石。（Dream 推荐）
+4. 让你首次挖掘沙砾时不会掉落燧石。（Dream 推荐）
    - *信源 `[取证破绽/视觉与种子逆向]`*：**masterwyatt**《*I Investigated Dream Faking his Manhunts*》（章节 `38:02 - The Revival Manhunts Are Strange`，https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）。在 1.20+ 新系列《*Minecraft Speedrunner VS 2 Hunters REVIVAL*》（涉事原片：https://www.youtube.com/watch?v=3BLoozf3MlM ）开局约 `0:53` 处，Dream 挖下一块沙砾堵住水源完成摔死 Sapnap 的操作；然而 1.20+ 战利品表随机序列（`random_sequence`）由世界种子确定性驱动，复现该种子新档证明**全服挖下的第一块沙砾在数学上 100% 必掉燧石**，视频中却掉落了沙砾方块本身，证明存档此前已被加载挖过沙砾或服务端掉落遭到人为干预。
-4. 录制模组定制精简小 F3 界面（Dream 推荐）
+5. 录制模组定制精简小 F3 界面（Dream 推荐）
    - 一键开关（**Dream 推荐默认开启**）：将 F3 调试界面紧凑缩小（默认 `0.65×`，可调 `0.4×–1.0×`），并同步砍掉原版 F3 约九成条目——隐藏 `Day` 游戏天数 / `Local Difficulty`、`fabric` 客户端模组标签、区块缓存、简略模式下的生物群系以及右侧整列硬件/注视方块信息，**仅在左上角保留极小字号的 `XYZ` + `Yaw / Pitch`**（社区仿制模组即 *Dream HUD* / *F3 Lite*）；同时该自定义 `Yaw` **不做 `360°` 取模回绕、随转圈一直累加**，直至关闭 F3 或触发上方 `二.5` 关窗异常时单帧退绕 `360°` 整数倍归位。
    - *信源 `[官方实锤/本人承认]` & `[取证破绽/视觉与种子逆向]`*：联合源自 **Dream 2021 年 5 月 30 日 Pastebin 公开自白信**（互联网档案馆快照：https://web.archive.org/web/20210531031312/https://pastebin.com/7nfjLwi3 ，本地归档 `dream_pastebin_7nfjLwi3_extracted.txt` 第 `29` 行：*"You may notice it in my videos due to f3 being small or particles being reduced"*）、**masterwyatt**《*I Investigated Dream Faking his Manhunts*》（章节 `8:05 - George used commands?`，https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）与 **Dart Spark** JoltCracker 帧级取证（https://dartjs.com/joltcracker/dream `5hfr` 切点 `01:36:34|11 - Yaw Cut`）。早期猎人游戏开原版完整 F3 时，曾不小心把 `Local Difficulty` 后的游戏天数 **`Day 6` 倒退回 `Day 0`** 露出来，直接自爆用了时间重置指令；因此 2020 年底之后他的定制录制模组不仅把 F3 缩得很小，还默认砍掉了天数、`fabric` 标签、区块、群系与右侧整列等约九成条目，只在左上角留极小字号的 `XYZ + Yaw / Pitch`，更绝的是这个自定义 `Yaw` 没写 `360°` 取模回绕会一直往上累加，结果在《*5 Hunters Finale Rematch UNEDITED*》（https://www.youtube.com/watch?v=Wt1J9FGGqOU ）挖洞转圈飙到 `408.5°` 后关背包剪辑帧一帧跳回 `48.5°` 被 JoltCracker 当场抓现行。
 
