@@ -636,7 +636,7 @@
     .mc-modal {
       background-color: rgba(18, 22, 18, 0.96);
       width: 100%;
-      max-width: 780px;
+      max-width: 840px;
       max-height: 590px;
       display: flex;
       flex-direction: column;
@@ -685,7 +685,7 @@
       background-color: rgba(0, 0, 0, 0.62);
       border: 2px solid #3f3f3f;
       display: grid;
-      grid-template-columns: repeat(7, 40px);
+      grid-template-columns: repeat(9, 40px);
       gap: 4px;
       justify-content: center;
       max-height: 270px;
@@ -812,7 +812,7 @@
           <div class="mc-row-inline">
             <img id="titleEmeraldIcon" class="mc-ico-24 mc-px" alt="" />
             <span class="mc-txt-green">DreamsMod</span>
-            <span class="mc-txt-gray">v1.0.0 (MC 26.4)</span>
+            <span class="mc-txt-gray">v0.1.0 (MC 26.4)</span>
           </div>
           <div id="hubAuthText" class="mc-txt-green"></div>
         </div>
@@ -1086,37 +1086,147 @@
     ];
 
     const OPTIONS = [
-      { id: "elytra_drag", mod: "movement", cat: "Dream 参数", name: "新型空气动力学鞘翅水平保留率", icon: "movement", type: "slider", min: 0.90, max: 1.00, step: 0.0001, dec: 4, unit: "", vanilla: 0.9900, dream: 0.9929 },
+      // ==================== 一.1 玩家运动修改 (38 项，4 分组) ====================
+      { id: "elytra_drag", mod: "movement", cat: "Dream 参数", name: "新型空气动力学鞘翅水平保留率", icon: "movement", type: "slider", min: 0.9000, max: 1.0000, step: 0.0001, dec: 4, unit: "", vanilla: 0.9900, dream: 0.9929 },
       { id: "edge_jump", mod: "movement", cat: "Dream 参数", name: "方块最边缘自动起跳", type: "bool", vanilla: false, dream: true },
-      { id: "sprint_jump", mod: "movement", cat: "Dream 参数", name: "疾跑起跳水平附加冲量", type: "slider", min: 0.00, max: 0.50, step: 0.01, dec: 2, unit: "", vanilla: 0.20, dream: 0.23 },
+      { id: "sprint_jump", mod: "movement", cat: "Dream 参数", name: "疾跑起跳水平附加冲量", type: "slider", min: 0.00, max: 1.00, step: 0.01, dec: 2, unit: "", vanilla: 0.20, dream: 0.23 },
       { id: "kb_res", mod: "movement", cat: "Dream 参数", name: "击退抗性 (负值飞得更远)", type: "slider", min: -2.00, max: 1.00, step: 0.05, dec: 2, unit: "", vanilla: 0.00, dream: -0.35 },
-      { id: "kb_vcap", mod: "movement", cat: "Dream 参数", name: "地面受击竖直速度上限", type: "slider", min: 0.10, max: 1.00, step: 0.02, dec: 2, unit: "", vanilla: 0.40, dream: 0.46 },
+      { id: "kb_vcap", mod: "movement", cat: "Dream 参数", name: "地面受击竖直速度上限", type: "slider", min: 0.10, max: 1.50, step: 0.02, dec: 2, unit: "", vanilla: 0.40, dream: 0.46 },
       { id: "exp_kb", mod: "movement", cat: "Dream 参数", name: "受爆炸击退冲量倍率", type: "slider", min: 0.00, max: 3.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.25 },
-      { id: "gravity", mod: "movement", cat: "玩家运动实体属性", name: "重力 (gravity)", type: "slider", min: -0.20, max: 0.32, step: 0.01, dec: 2, unit: "", vanilla: 0.08, dream: 0.08 },
-      { id: "jump_str", mod: "movement", cat: "玩家运动实体属性", name: "跳跃力度 (jump_strength)", type: "slider", min: 0.00, max: 1.50, step: 0.01, dec: 2, unit: "", vanilla: 0.42, dream: 0.42 },
-      { id: "move_spd", mod: "movement", cat: "玩家运动实体属性", name: "移动速度 (movement_speed)", type: "slider", min: 0.02, max: 0.50, step: 0.01, dec: 2, unit: "", vanilla: 0.10, dream: 0.10 },
-      { id: "air_drag", mod: "movement", cat: "玩家运动实体属性", name: "空气阻力修正 (air_drag_modifier)", type: "slider", min: 0.00, max: 2.00, step: 0.05, dec: 2, unit: "", vanilla: 1.00, dream: 1.00 },
 
+      { id: "gravity", mod: "movement", cat: "玩家运动实体属性", name: "重力 (gravity)", type: "slider", min: -1.00, max: 1.00, step: 0.01, dec: 2, unit: "", vanilla: 0.08, dream: 0.08 },
+      { id: "jump_str", mod: "movement", cat: "玩家运动实体属性", name: "跳跃力度 (jump_strength)", type: "slider", min: 0.00, max: 2.00, step: 0.01, dec: 2, unit: "", vanilla: 0.42, dream: 0.42 },
+      { id: "move_spd", mod: "movement", cat: "玩家运动实体属性", name: "移动速度 (movement_speed)", type: "slider", min: 0.01, max: 1.00, step: 0.01, dec: 2, unit: "", vanilla: 0.10, dream: 0.10 },
+      { id: "air_drag", mod: "movement", cat: "玩家运动实体属性", name: "空气阻力修正 (air_drag_modifier)", type: "slider", min: 0.00, max: 4.00, step: 0.05, dec: 2, unit: "", vanilla: 1.00, dream: 1.00 },
+      { id: "friction_mod", mod: "movement", cat: "玩家运动实体属性", name: "摩擦修正 (friction_modifier)", type: "slider", min: 0.00, max: 4.00, step: 0.05, dec: 2, unit: "", vanilla: 1.00, dream: 1.00 },
+      { id: "bounciness", mod: "movement", cat: "玩家运动实体属性", name: "弹性恢复系数 (bounciness)", type: "slider", min: 0.00, max: 1.00, step: 0.05, dec: 2, unit: "", vanilla: 0.00, dream: 0.00 },
+      { id: "sneak_spd", mod: "movement", cat: "玩家运动实体属性", name: "潜行速度倍率 (sneaking_speed)", type: "slider", min: 0.00, max: 1.00, step: 0.05, dec: 2, unit: "", vanilla: 0.30, dream: 0.30 },
+      { id: "move_eff", mod: "movement", cat: "玩家运动实体属性", name: "减速方块抗性 (movement_efficiency)", type: "slider", min: 0.00, max: 1.00, step: 0.05, dec: 2, unit: "", vanilla: 0.00, dream: 0.00 },
+      { id: "water_eff", mod: "movement", cat: "玩家运动实体属性", name: "水中移动效率 (water_movement_efficiency)", type: "slider", min: 0.00, max: 1.00, step: 0.05, dec: 2, unit: "", vanilla: 0.00, dream: 0.00 },
+      { id: "exp_kb_res", mod: "movement", cat: "玩家运动实体属性", name: "爆炸击退抗性 (explosion_knockback_resistance)", type: "slider", min: 0.00, max: 1.00, step: 0.05, dec: 2, unit: "", vanilla: 0.00, dream: 0.00 },
+      { id: "step_height", mod: "movement", cat: "玩家运动实体属性", name: "跨越台阶高度 (step_height)", type: "slider", min: 0.0, max: 10.0, step: 0.1, dec: 1, unit: " 格", vanilla: 0.6, dream: 0.6 },
+      { id: "player_scale", mod: "movement", cat: "玩家运动实体属性", name: "体型缩放 (scale)", type: "slider", min: 0.10, max: 4.00, step: 0.05, dec: 2, unit: "", vanilla: 1.00, dream: 1.00 },
+      { id: "creative_fly_spd", mod: "movement", cat: "玩家运动实体属性", name: "创造飞行速度 (Abilities.flyingSpeed)", type: "slider", min: 0.01, max: 0.50, step: 0.01, dec: 2, unit: "", vanilla: 0.05, dream: 0.05 },
+      { id: "atk_kb", mod: "movement", cat: "玩家运动实体属性", name: "攻击击退加成 (attack_knockback)", type: "slider", min: 0.0, max: 5.0, step: 0.1, dec: 1, unit: "", vanilla: 0.0, dream: 0.0 },
+      { id: "fall_dmg_mult", mod: "movement", cat: "玩家运动实体属性", name: "摔落伤害倍率 (fall_damage_multiplier)", type: "slider", min: 0.0, max: 10.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "safe_fall", mod: "movement", cat: "玩家运动实体属性", name: "安全摔落高度 (safe_fall_distance)", type: "slider", min: 0.0, max: 64.0, step: 0.5, dec: 1, unit: " 格", vanilla: 3.0, dream: 3.0 },
+      { id: "oxygen_bonus", mod: "movement", cat: "玩家运动实体属性", name: "水下额外氧气 (oxygen_bonus)", type: "slider", min: 0.0, max: 20.0, step: 0.5, dec: 1, unit: "", vanilla: 0.0, dream: 0.0 },
+
+      { id: "elytra_v_drag", mod: "movement", cat: "鞘翅与空中物理扩展", name: "鞘翅竖直速度保留率", icon: "movement", type: "slider", min: 0.9000, max: 1.0000, step: 0.0010, dec: 4, unit: "", vanilla: 0.9800, dream: 0.9800 },
+      { id: "firework_boost", mod: "movement", cat: "鞘翅与空中物理扩展", name: "鞘翅烟花推进倍率", icon: "firework_rocket", type: "slider", min: 0.20, max: 3.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "air_accel_mult", mod: "movement", cat: "鞘翅与空中物理扩展", name: "非飞行空中水平加速倍率", type: "slider", min: 0.20, max: 5.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "item_use_spd", mod: "movement", cat: "鞘翅与空中物理扩展", name: "使用物品移速保留倍率", icon: "bow", type: "slider", min: 0.20, max: 1.00, step: 0.05, dec: 2, unit: "×", vanilla: 0.20, dream: 0.20 },
+      { id: "jump_delay", mod: "movement", cat: "鞘翅与空中物理扩展", name: "按住空格地面连跳冷却", type: "slider", min: 0, max: 20, step: 1, dec: 0, unit: " tick", vanilla: 10, dream: 10 },
+
+      { id: "blk_speed_mult", mod: "movement", cat: "方块、流体、攀爬与武器位移", name: "脚下方块移速因子倍率", type: "slider", min: 0.50, max: 3.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "blk_jump_mult", mod: "movement", cat: "方块、流体、攀爬与武器位移", name: "脚下方块起跳因子倍率", type: "slider", min: 0.50, max: 3.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "blk_bounce_mult", mod: "movement", cat: "方块、流体、攀爬与武器位移", name: "方块弹跳恢复倍率", icon: "slime_ball", type: "slider", min: 0.00, max: 2.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "stuck_resist", mod: "movement", cat: "方块、流体、攀爬与武器位移", name: "蛛网 / 细雪 / 浆果丛陷滞削弱", icon: "string", type: "slider", min: 0.00, max: 1.00, step: 0.05, dec: 2, unit: "", vanilla: 0.00, dream: 0.00 },
+      { id: "water_spd_mult", mod: "movement", cat: "方块、流体、攀爬与武器位移", name: "水中游泳推进倍率", icon: "water_bucket", type: "slider", min: 0.50, max: 3.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "lava_spd_mult", mod: "movement", cat: "方块、流体、攀爬与武器位移", name: "熔岩中移动推进倍率", icon: "lava_bucket", type: "slider", min: 0.50, max: 3.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "fluid_push_mult", mod: "movement", cat: "方块、流体、攀爬与武器位移", name: "水流 / 熔岩流推力倍率", type: "slider", min: 0.00, max: 3.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "climb_spd_mult", mod: "movement", cat: "方块、流体、攀爬与武器位移", name: "攀爬梯子 / 藤蔓速度倍率", type: "slider", min: 0.50, max: 4.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "lunge_mult", mod: "movement", cat: "方块、流体、攀爬与武器位移", name: "26.4 长矛突进 (Lunge) 冲量倍率", icon: "diamond_spear", type: "slider", min: 0.00, max: 3.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "riptide_mult", mod: "movement", cat: "方块、流体、攀爬与武器位移", name: "激流三叉戟推进倍率", type: "slider", min: 0.20, max: 3.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+
+      // ==================== 一.3 瞄准攻击修改 (6 项，2 分组) ====================
       { id: "aim_on", mod: "aim", cat: "准星辅助瞄准", name: "准星自动瞄准开关", icon: "aim", type: "bool", vanilla: false, dream: true },
       { id: "aim_target", mod: "aim", cat: "准星辅助瞄准", name: "生效对象", type: "cycle", options: ["其他玩家", "生物", "全部实体"], vanilla: "其他玩家", dream: "其他玩家" },
-      { id: "aim_fov", mod: "aim", cat: "准星辅助瞄准", name: "吸附范围", type: "slider", min: 2, max: 90, step: 1, dec: 0, unit: "°", vanilla: 18, dream: 18 },
-      { id: "aim_spd", mod: "aim", cat: "准星辅助瞄准", name: "准星最大跟随角速度", type: "slider", min: 10, max: 720, step: 5, dec: 0, unit: "°/s", vanilla: 140, dream: 140 },
-      { id: "aim_acc", mod: "aim", cat: "准星辅助瞄准", name: "准星最大角加速度", type: "slider", min: 60, max: 3600, step: 20, dec: 0, unit: "°/s²", vanilla: 720, dream: 720 },
+      { id: "aim_fov", mod: "aim", cat: "准星辅助瞄准", name: "吸附范围", type: "slider", min: 2, max: 90, step: 1, dec: 0, unit: "°", vanilla: 18, dream: 18, dep: { id: "aim_on", val: true } },
+      { id: "aim_spd", mod: "aim", cat: "准星辅助瞄准", name: "准星最大跟随角速度", type: "slider", min: 10, max: 720, step: 5, dec: 0, unit: "°/s", vanilla: 140, dream: 140, dep: { id: "aim_on", val: true } },
+      { id: "aim_acc", mod: "aim", cat: "准星辅助瞄准", name: "准星最大角加速度", type: "slider", min: 60, max: 3600, step: 20, dec: 0, unit: "°/s²", vanilla: 720, dream: 720, dep: { id: "aim_on", val: true } },
       { id: "auto_atk", mod: "aim", cat: "自动攻击", name: "自动攻击", type: "cycle", options: ["关闭", "打开", "仅满蓄力时"], vanilla: "关闭", dream: "关闭" },
 
+      // ==================== 一.4 独立概率修改 (36 项，6 分组) ====================
       { id: "eye_break", mod: "rng", cat: "Dream 参数", name: "投掷末影之眼碎裂率", icon: "rng", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 20, dream: 5 },
-      { id: "enderman_spawn", mod: "rng", cat: "Dream 参数", name: "末影人自然刷新率倍率", icon: "loot", type: "slider", min: 0.5, max: 10.0, step: 0.5, dec: 1, unit: "×", vanilla: 1.0, dream: 4.0 },
-      { id: "portal_eye", mod: "rng", cat: "结构、投掷与耐久概率", name: "要塞末地门框预填末影之眼率", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 10, dream: 10 },
-      { id: "pearl_mite", mod: "rng", cat: "结构、投掷与耐久概率", name: "末影珍珠生成末影螨率", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 5, dream: 5 },
-      { id: "anvil_dmg", mod: "rng", cat: "结构、投掷与耐久概率", name: "铁砧使用损耗降级率", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 12, dream: 12 },
+      { id: "enderman_spawn", mod: "rng", cat: "Dream 参数", name: "末影人自然刷新率倍率", icon: "loot", type: "slider", min: 0.0, max: 20.0, step: 0.5, dec: 1, unit: "×", vanilla: 1.0, dream: 4.0 },
 
-      { id: "keep_block", mod: "reach", cat: "容器与编辑界面保持距离", name: "工作台 / 方块容器保持缓冲", icon: "reach", type: "inf_slider", min: 0.0, max: 64.0, step: 0.5, dec: 1, unit: " 格", vanilla: { inf: false, val: 4.0 }, dream: { inf: true, val: 4.0 } },
-      { id: "keep_entity", mod: "reach", cat: "容器与编辑界面保持距离", name: "实体容器 / 交易界面保持缓冲", type: "inf_slider", min: 0.0, max: 64.0, step: 0.5, dec: 1, unit: " 格", vanilla: { inf: false, val: 4.0 }, dream: { inf: false, val: 4.0 } },
-      { id: "keep_sign", mod: "reach", cat: "容器与编辑界面保持距离", name: "告示牌编辑保持缓冲", type: "inf_slider", min: 0.0, max: 64.0, step: 0.5, dec: 1, unit: " 格", vanilla: { inf: false, val: 4.0 }, dream: { inf: false, val: 4.0 } },
-      { id: "reach_block", mod: "reach", cat: "触达、攻击与拾取距离", name: "方块交互距离", type: "slider", min: 1.0, max: 32.0, step: 0.5, dec: 1, unit: " 格", vanilla: 4.5, dream: 4.5 },
-      { id: "reach_entity", mod: "reach", cat: "触达、攻击与拾取距离", name: "实体交互与攻击距离", type: "slider", min: 1.0, max: 16.0, step: 0.1, dec: 1, unit: " 格", vanilla: 3.0, dream: 3.0 },
-      { id: "spear_blind", mod: "reach", cat: "触达、攻击与拾取距离", name: "26.4 长矛近身盲区距离", icon: "diamond_spear", type: "slider", min: 0.0, max: 3.0, step: 0.1, dec: 1, unit: " 格", vanilla: 2.0, dream: 2.0 },
+      { id: "pearl_mite", mod: "rng", cat: "投掷、弹射、烟花与钓鱼", name: "末影珍珠生成末影螨率", icon: "loot", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 5, dream: 5 },
+      { id: "egg_chick", mod: "rng", cat: "投掷、弹射、烟花与钓鱼", name: "鸡蛋孵化小鸡总概率", type: "slider", min: 0.0, max: 100.0, step: 0.5, dec: 1, unit: "%", vanilla: 12.5, dream: 12.5 },
+      { id: "xp_bottle_mult", mod: "rng", cat: "投掷、弹射、烟花与钓鱼", name: "附魔之瓶经验产出倍率", type: "slider", min: 0.5, max: 5.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "firework_boost_mult", mod: "rng", cat: "投掷、弹射、烟花与钓鱼", name: "烟花鞘翅推进随机续航倍率", icon: "firework_rocket", type: "slider", min: 0.50, max: 2.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "arrow_crit_bonus", mod: "rng", cat: "投掷、弹射、烟花与钓鱼", name: "暴击箭随机额外伤害倍率", icon: "arrow", type: "slider", min: 0.0, max: 3.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "projectile_spread", mod: "rng", cat: "投掷、弹射、烟花与钓鱼", name: "玩家弓箭 / 投掷弹道散射倍率", icon: "bow", type: "slider", min: 0.0, max: 2.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "fishing_wait_mult", mod: "rng", cat: "投掷、弹射、烟花与钓鱼", name: "钓鱼诱鱼等待耗时倍率", type: "slider", min: 0.10, max: 2.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
 
+      { id: "anvil_dmg", mod: "rng", cat: "装备耐久、铁砧与附魔", name: "铁砧使用损耗降级率", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 12, dream: 12 },
+      { id: "unbreaking_mult", mod: "rng", cat: "装备耐久、铁砧与附魔", name: "耐久附魔免损概率倍率", icon: "glint", type: "slider", min: 0.00, max: 2.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "soul_speed_dmg", mod: "rng", cat: "装备耐久、铁砧与附魔", name: "灵魂疾行靴子损耗概率", icon: "golden_boots", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 4, dream: 4 },
+      { id: "thorns_mult", mod: "rng", cat: "装备耐久、铁砧与附魔", name: "荆棘反伤触发概率倍率", type: "slider", min: 0.0, max: 5.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "grindstone_xp_mult", mod: "rng", cat: "装备耐久、铁砧与附魔", name: "砂轮祛魔返还经验倍率", type: "slider", min: 0.5, max: 3.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "enchant_extra_mult", mod: "rng", cat: "装备耐久、铁砧与附魔", name: "附魔台多词条追加率倍率", icon: "glint", type: "slider", min: 0.0, max: 3.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+
+      { id: "pet_tame_mult", mod: "rng", cat: "生物驯服、繁殖与转化", name: "宠物喂食驯服成功率倍率", icon: "bone", type: "slider", min: 0.5, max: 10.0, step: 0.5, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "horse_tame_mult", mod: "rng", cat: "生物驯服、繁殖与转化", name: "马属 / 羊驼骑乘驯服成功率倍率", icon: "saddle", type: "slider", min: 0.5, max: 5.0, step: 0.5, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "cat_gift_chance", mod: "rng", cat: "生物驯服、繁殖与转化", name: "猫起床赠礼概率", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 70, dream: 70 },
+      { id: "zombie_infect_chance", mod: "rng", cat: "生物驯服、繁殖与转化", name: "普通难度僵尸感染村民率", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 50, dream: 50 },
+      { id: "zombie_cure_speed", mod: "rng", cat: "生物驯服、繁殖与转化", name: "僵尸村民治愈加速倍率", icon: "golden_apple", type: "slider", min: 0.5, max: 10.0, step: 0.5, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "fox_emerald_chance", mod: "rng", cat: "生物驯服、繁殖与转化", name: "狐狸天生嘴叼绿宝石率", icon: "emerald", type: "slider", min: 0.0, max: 100.0, step: 0.5, dec: 1, unit: "%", vanilla: 1.0, dream: 1.0 },
+      { id: "rare_breed_mult", mod: "rng", cat: "生物驯服、繁殖与转化", name: "稀有繁殖突变概率倍率", type: "slider", min: 0, max: 50, step: 1, dec: 0, unit: "×", vanilla: 1, dream: 1 },
+
+      { id: "portal_eye", mod: "rng", cat: "Boss、刷怪笼、战斗与结构", name: "要塞末地门框预填末影之眼率", icon: "rng", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 10, dream: 10 },
+      { id: "dragon_perch_mult", mod: "rng", cat: "Boss、刷怪笼、战斗与结构", name: "末影龙栖息下地率倍率", type: "slider", min: 0.0, max: 10.0, step: 0.5, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "dragon_strafe_mult", mod: "rng", cat: "Boss、刷怪笼、战斗与结构", name: "末影龙火球扫射干扰率倍率", type: "slider", min: 0.0, max: 2.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "spawner_delay_mult", mod: "rng", cat: "Boss、刷怪笼、战斗与结构", name: "刷怪笼刷新延迟倍率", type: "slider", min: 0.1, max: 3.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "blaze_fly_spread", mod: "rng", cat: "Boss、刷怪笼、战斗与结构", name: "烈焰人升空偏移与火球散射倍率", icon: "blaze_rod", type: "slider", min: 0.0, max: 2.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "enderman_tp_chance", mod: "rng", cat: "Boss、刷怪笼、战斗与结构", name: "末影人受非生物伤害瞬移率", icon: "loot", type: "slider", min: 0, max: 100, step: 1, dec: 0, unit: "%", vanilla: 90, dream: 90 },
+      { id: "mob_equip_drop_mult", mod: "rng", cat: "Boss、刷怪笼、战斗与结构", name: "怪物天生装备掉落率倍率", type: "slider", min: 0.0, max: 12.0, step: 0.5, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+
+      { id: "food_harmful_mult", mod: "rng", cat: "饮食、方块催化、岩浆与经验", name: "食物负面状态触发率倍率", icon: "cooked_beef", type: "slider", min: 0.0, max: 2.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "bonemeal_chance_mult", mod: "rng", cat: "饮食、方块催化、岩浆与经验", name: "骨粉单次催熟成功率倍率", icon: "bone", type: "slider", min: 0.5, max: 3.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "composter_chance_mult", mod: "rng", cat: "饮食、方块催化、岩浆与经验", name: "堆肥桶加层成功率倍率", type: "slider", min: 0.0, max: 4.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "farmland_trample_mult", mod: "rng", cat: "饮食、方块催化、岩浆与经验", name: "耕地踩踏退化概率倍率", type: "slider", min: 0.0, max: 2.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "lava_ignite_mult", mod: "rng", cat: "饮食、方块催化、岩浆与经验", name: "熔岩引燃可燃物效率倍率", icon: "lava_bucket", type: "slider", min: 0.0, max: 10.0, step: 0.5, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "mining_xp_mult", mod: "rng", cat: "饮食、方块催化、岩浆与经验", name: "矿石 / 刷怪笼 / 烧炼 / 交易经验倍率", icon: "diamond_pickaxe", type: "slider", min: 0.5, max: 5.0, step: 0.1, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+      { id: "crop_growth_mult", mod: "rng", cat: "饮食、方块催化、岩浆与经验", name: "农作物与树苗自然生长倍率", icon: "coords", type: "slider", min: 0.0, max: 5.0, step: 0.5, dec: 1, unit: "×", vanilla: 1.0, dream: 1.0 },
+
+      // ==================== 一.5 交互与范围距离 (39 项，6 分组) ====================
+      { id: "keep_block", mod: "reach", cat: "容器与编辑界面保持距离", name: "工作台 / 方块容器保持缓冲", icon: "reach", type: "inf_slider", min: 0.0, max: 1024.0, step: 0.5, dec: 1, unit: " 格", vanilla: { inf: false, val: 4.0 }, dream: { inf: true, val: 4.0 } },
+      { id: "keep_entity", mod: "reach", cat: "容器与编辑界面保持距离", name: "实体容器 / 交易界面保持缓冲", icon: "saddle", type: "inf_slider", min: 0.0, max: 1024.0, step: 0.5, dec: 1, unit: " 格", vanilla: { inf: false, val: 4.0 }, dream: { inf: false, val: 4.0 } },
+      { id: "keep_sign", mod: "reach", cat: "容器与编辑界面保持距离", name: "告示牌编辑保持缓冲", type: "inf_slider", min: 0.0, max: 1024.0, step: 0.5, dec: 1, unit: " 格", vanilla: { inf: false, val: 4.0 }, dream: { inf: false, val: 4.0 } },
+
+      { id: "reach_block", mod: "reach", cat: "交互、攻击与武器范围", name: "方块交互距离", icon: "diamond_pickaxe", type: "slider", min: 0.0, max: 64.0, step: 0.5, dec: 1, unit: " 格", vanilla: 4.5, dream: 4.5 },
+      { id: "reach_entity", mod: "reach", cat: "交互、攻击与武器范围", name: "实体交互与攻击距离", icon: "aim", type: "slider", min: 0.0, max: 64.0, step: 0.1, dec: 1, unit: " 格", vanilla: 3.0, dream: 3.0 },
+      { id: "hitbox_margin", mod: "reach", cat: "交互、攻击与武器范围", name: "近战命中碰撞箱外扩边距", type: "slider", min: 0.00, max: 1.00, step: 0.05, dec: 2, unit: " 格", vanilla: 0.00, dream: 0.00 },
+      { id: "spear_min_reach", mod: "reach", cat: "交互、攻击与武器范围", name: "26.4 长矛近身盲区距离", icon: "diamond_spear", type: "slider", min: 0.0, max: 4.5, step: 0.1, dec: 1, unit: " 格", vanilla: 2.0, dream: 2.0 },
+      { id: "spear_max_reach", mod: "reach", cat: "交互、攻击与武器范围", name: "26.4 长矛最大攻击距离", icon: "diamond_spear", type: "slider", min: 2.0, max: 64.0, step: 0.5, dec: 1, unit: " 格", vanilla: 4.5, dream: 4.5 },
+      { id: "sweep_range", mod: "reach", cat: "交互、攻击与武器范围", name: "横扫之刃波及半径", type: "slider", min: 1.0, max: 16.0, step: 0.5, dec: 1, unit: " 格", vanilla: 3.0, dream: 3.0 },
+      { id: "mace_knockback_radius", mod: "reach", cat: "交互、攻击与武器范围", name: "重锤猛击范围击退半径", icon: "mace", type: "slider", min: 1.0, max: 16.0, step: 0.5, dec: 1, unit: " 格", vanilla: 3.5, dream: 3.5 },
+      { id: "projectile_margin", mod: "reach", cat: "交互、攻击与武器范围", name: "弹射物飞行命中框外扩上限", icon: "arrow", type: "slider", min: 0.00, max: 1.50, step: 0.05, dec: 2, unit: " 格", vanilla: 0.30, dream: 0.30 },
+
+      { id: "pickup_range", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "掉落物与经验直接拾取外扩", type: "slider", min: 0.0, max: 16.0, step: 0.5, dec: 1, unit: " 格", vanilla: 1.0, dream: 1.0 },
+      { id: "xp_follow_range", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "经验球自动追踪吸附半径", type: "slider", min: 0.0, max: 32.0, step: 0.5, dec: 1, unit: " 格", vanilla: 8.0, dream: 8.0 },
+      { id: "fishing_max_dist", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "鱼漂最大不断线距离", type: "slider", min: 4.0, max: 128.0, step: 2.0, dec: 0, unit: " 格", vanilla: 32, dream: 32 },
+      { id: "bed_reach_range", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "床睡眠允许触达距离", type: "slider", min: 1.0, max: 32.0, step: 0.5, dec: 1, unit: " 格", vanilla: 3.0, dream: 3.0 },
+      { id: "bed_monster_range", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "床睡眠怪物阻挡检测半径", type: "slider", min: 0.0, max: 32.0, step: 0.5, dec: 1, unit: " 格", vanilla: 8.0, dream: 8.0 },
+      { id: "leash_elastic_range", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "拴绳弹性牵引起始距离", type: "slider", min: 1.0, max: 32.0, step: 0.5, dec: 1, unit: " 格", vanilla: 6.0, dream: 6.0 },
+      { id: "leash_snap_range", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "拴绳最大拉断距离", type: "slider", min: 4.0, max: 64.0, step: 1.0, dec: 0, unit: " 格", vanilla: 12, dream: 12 },
+      { id: "pet_teleport_range", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "驯服宠物瞬间传送触发距离", icon: "bone", type: "slider", min: 4.0, max: 64.0, step: 1.0, dec: 0, unit: " 格", vanilla: 12, dream: 12 },
+      { id: "chorus_teleport_diameter", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "紫颂果随机传送直径", type: "slider", min: 2.0, max: 128.0, step: 2.0, dec: 0, unit: " 格", vanilla: 16, dream: 16 },
+      { id: "potion_splash_radius", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "喷溅 / 滞留药水波及半径倍率", type: "slider", min: 0.25, max: 4.00, step: 0.25, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "item_explosion_radius_mult", mod: "reach", cat: "拾取、钓鱼、睡眠、拴绳与道具范围", name: "玩家风弹 / 烟花 / 点燃TNT波及倍率", icon: "wind_charge", type: "slider", min: 0.25, max: 4.00, step: 0.25, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+
+      { id: "camera_distance", mod: "reach", cat: "视野、相机、名牌与路径点范围", name: "第三人称相机距离", type: "slider", min: 0.0, max: 32.0, step: 0.5, dec: 1, unit: " 格", vanilla: 4.0, dream: 4.0 },
+      { id: "name_tag_distance", mod: "reach", cat: "视野、相机、名牌与路径点范围", name: "实体名牌可见距离", type: "slider", min: 0.0, max: 512.0, step: 4.0, dec: 0, unit: " 格", vanilla: 64, dream: 64 },
+      { id: "below_name_distance", mod: "reach", cat: "视野、相机、名牌与路径点范围", name: "名牌下方计分板可见距离", type: "slider", min: 0.0, max: 512.0, step: 2.0, dec: 0, unit: " 格", vanilla: 10, dream: 10 },
+      { id: "waypoint_transmit_range", mod: "reach", cat: "视野、相机、名牌与路径点范围", name: "路径点发送范围", icon: "compass", type: "slider", min: 0, max: 60000000, step: 1000, dec: 0, unit: " 格", vanilla: 60000000, dream: 60000000 },
+      { id: "waypoint_receive_range", mod: "reach", cat: "视野、相机、名牌与路径点范围", name: "路径点接收范围", icon: "compass", type: "slider", min: 0, max: 60000000, step: 1000, dec: 0, unit: " 格", vanilla: 60000000, dream: 60000000 },
+
+      { id: "mob_visibility_mult", mod: "reach", cat: "怪物感知、末影人、苦力怕、猪灵与动物诱惑", name: "怪物首次发现可见度倍率", type: "slider", min: 0.00, max: 1.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+      { id: "enderman_stare_range", mod: "reach", cat: "怪物感知、末影人、苦力怕、猪灵与动物诱惑", name: "末影人对视激怒最大距离", icon: "loot", type: "slider", min: 0, max: 128, step: 2, dec: 0, unit: " 格", vanilla: 64, dream: 64 },
+      { id: "enderman_freeze_range", mod: "reach", cat: "怪物感知、末影人、苦力怕、猪灵与动物诱惑", name: "末影人激怒后凝视定身距离", type: "slider", min: 4, max: 64, step: 1, dec: 0, unit: " 格", vanilla: 16, dream: 16 },
+      { id: "creeper_swell_range", mod: "reach", cat: "怪物感知、末影人、苦力怕、猪灵与动物诱惑", name: "苦力怕起爆触发距离", icon: "gunpowder", type: "slider", min: 0.5, max: 12.0, step: 0.5, dec: 1, unit: " 格", vanilla: 3.0, dream: 3.0 },
+      { id: "creeper_abort_range", mod: "reach", cat: "怪物感知、末影人、苦力怕、猪灵与动物诱惑", name: "苦力怕充能缩回脱离距离", type: "slider", min: 1.0, max: 24.0, step: 0.5, dec: 1, unit: " 格", vanilla: 7.0, dream: 7.0 },
+      { id: "piglin_anger_range", mod: "reach", cat: "怪物感知、末影人、苦力怕、猪灵与动物诱惑", name: "猪灵开箱 / 挖金激怒半径", icon: "gold_ingot", type: "slider", min: 0, max: 48, step: 1, dec: 0, unit: " 格", vanilla: 16, dream: 16 },
+      { id: "piglin_gold_walk_range", mod: "reach", cat: "怪物感知、末影人、苦力怕、猪灵与动物诱惑", name: "猪灵走向掉落金锭最大距离", icon: "gold_ingot", type: "slider", min: 1, max: 32, step: 1, dec: 0, unit: " 格", vanilla: 9, dream: 9 },
+      { id: "animal_tempt_mult", mod: "reach", cat: "怪物感知、末影人、苦力怕、猪灵与动物诱惑", name: "动物食物诱惑半径倍率", type: "slider", min: 0.00, max: 8.00, step: 0.25, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+
+      { id: "spawner_activation_range", mod: "reach", cat: "刷怪笼、试炼宝库与环境方块距离", name: "普通刷怪笼激活半径", type: "slider", min: 0, max: 128, step: 2, dec: 0, unit: " 格", vanilla: 16, dream: 16 },
+      { id: "trial_spawner_range", mod: "reach", cat: "刷怪笼、试炼宝库与环境方块距离", name: "试炼刷怪笼激活半径", type: "slider", min: 1, max: 128, step: 1, dec: 0, unit: " 格", vanilla: 14, dream: 14 },
+      { id: "vault_activation_range", mod: "reach", cat: "刷怪笼、试炼宝库与环境方块距离", name: "试炼宝库激活锁孔半径", type: "slider", min: 1.0, max: 64.0, step: 0.5, dec: 1, unit: " 格", vanilla: 4.0, dream: 4.0 },
+      { id: "beacon_conduit_range_mult", mod: "reach", cat: "刷怪笼、试炼宝库与环境方块距离", name: "信标 / 潮涌核心增益半径倍率", type: "slider", min: 0.25, max: 4.00, step: 0.25, dec: 2, unit: "×", vanilla: 1.00, dream: 1.00 },
+
+      // ==================== 二、证据隐藏 (19 项，6 模块) ====================
       { id: "coord_shield", mod: "coords", cat: "坐标与种子视觉特征", name: "防坐标反算屏蔽", icon: "coords", type: "cycle", options: ["开启屏蔽", "关闭屏蔽"], recOption: "关闭屏蔽", vanilla: "关闭屏蔽", dream: "关闭屏蔽" },
       { id: "compass_fake", mod: "coords", cat: "坐标与种子视觉特征", name: "手持 / 快捷栏指南针视觉伪装", icon: "compass", type: "bool", vanilla: false, dream: false },
 
@@ -1137,28 +1247,59 @@
       { id: "close_vis", mod: "close_anomaly", cat: "关窗异常项", name: "同步触发状态栏 / 云朵 / 附魔跳变", type: "bool", recBool: true, vanilla: false, dream: true },
 
       { id: "end_xp", mod: "misc", cat: "其他", name: "接近黑曜石柱时 >100 经验重置为 100 (7级)", icon: "misc", type: "bool", recBool: true, vanilla: false, dream: true },
+      { id: "end_xp_dist", mod: "misc", cat: "其他", name: "黑曜石柱触发距离", type: "slider", min: 2.0, max: 48.0, step: 0.5, dec: 1, unit: " 格", vanilla: 12.0, dream: 12.0, dep: { id: "end_xp", val: true } },
       { id: "slime_chunk", mod: "misc", cat: "其他", name: "在任何区块生成史莱姆", icon: "slime_ball", type: "bool", recBool: true, vanilla: false, dream: true },
       { id: "gravel_flint", mod: "misc", cat: "其他", name: "首次挖掘沙砾不掉落燧石", icon: "gravel", type: "bool", recBool: true, vanilla: false, dream: true },
       { id: "f3_small", mod: "misc", cat: "其他", name: "录制模组定制精简小 F3 界面", type: "bool", recBool: true, vanilla: false, dream: true },
       { id: "f3_scale", mod: "misc", cat: "其他", name: "F3 调试界面缩放比例", type: "slider", min: 0.40, max: 1.00, step: 0.05, dec: 2, unit: "×", vanilla: 1.00, dream: 0.65, dep: { id: "f3_small", val: true } }
     ];
 
-    // Expanded Multi-Entry Loot Tables with Category + Vanilla Entry Search + Bonus Pool Injection
+    // Expanded Multi-Entry Loot Tables with Category + Vanilla Entry Search + Bonus Pool Injection (MC 26.4 Verified)
     const LOOT_TABLES = [
       {
         id: "gameplay/piglin_bartering", label: "猪灵交易", cat: "玩法", dreamFeatured: true, icon: "loot",
-        mode: "weight", restWeight: 374,
+        mode: "weight", restWeight: 0,
         vanillaEntries: [
           { id: "minecraft:ender_pearl", zh: "末影珍珠", icon: "loot", val: 10, min: 2, max: 4 },
           { id: "minecraft:obsidian", zh: "黑曜石", icon: "misc", val: 40, min: 1, max: 1 },
+          { id: "minecraft:crying_obsidian", zh: "哭泣的黑曜石", icon: "misc", val: 40, min: 1, max: 3 },
           { id: "minecraft:string", zh: "线", icon: "string", val: 20, min: 3, max: 9 },
-          { id: "minecraft:gravel", zh: "沙砾", icon: "gravel", val: 25, min: 8, max: 16 }
+          { id: "minecraft:potion#fire_res", zh: "抗火药水 (potion)", icon: "water_bucket", val: 8, min: 1, max: 1 },
+          { id: "minecraft:splash_potion#fire_res", zh: "喷溅型抗火药水", icon: "water_bucket", val: 8, min: 1, max: 1 },
+          { id: "minecraft:potion#water", zh: "水瓶 (potion)", icon: "water_bucket", val: 10, min: 1, max: 1 },
+          { id: "minecraft:book#soul_speed", zh: "灵魂疾行附魔书 (book)", icon: "glint", val: 5, min: 1, max: 1 },
+          { id: "minecraft:iron_boots#soul_speed", zh: "灵魂疾行铁靴", icon: "golden_boots", val: 8, min: 1, max: 1 },
+          { id: "minecraft:iron_nugget", zh: "铁粒", icon: "iron_ingot", val: 10, min: 10, max: 36 },
+          { id: "minecraft:dried_ghast", zh: "失水恶魂 (26.4)", icon: "bone", val: 10, min: 1, max: 1 },
+          { id: "minecraft:quartz", zh: "下界石英", icon: "iron_ingot", val: 20, min: 5, max: 12 },
+          { id: "minecraft:fire_charge", zh: "火焰弹", icon: "blaze_rod", val: 40, min: 1, max: 1 },
+          { id: "minecraft:leather", zh: "皮革", icon: "saddle", val: 40, min: 2, max: 4 },
+          { id: "minecraft:soul_sand", zh: "灵魂沙", icon: "gravel", val: 40, min: 2, max: 8 },
+          { id: "minecraft:nether_brick", zh: "下界砖", icon: "netherite_ingot", val: 40, min: 2, max: 8 },
+          { id: "minecraft:spectral_arrow", zh: "光灵箭", icon: "arrow", val: 40, min: 6, max: 12 },
+          { id: "minecraft:gravel", zh: "沙砾", icon: "gravel", val: 40, min: 8, max: 16 },
+          { id: "minecraft:blackstone", zh: "黑石", icon: "misc", val: 40, min: 8, max: 16 }
         ],
         dreamEntries: [
           { id: "minecraft:ender_pearl", zh: "末影珍珠", icon: "loot", val: 90, min: 4, max: 8 },
           { id: "minecraft:obsidian", zh: "黑曜石", icon: "misc", val: 40, min: 1, max: 1 },
+          { id: "minecraft:crying_obsidian", zh: "哭泣的黑曜石", icon: "misc", val: 40, min: 1, max: 3 },
           { id: "minecraft:string", zh: "线", icon: "string", val: 20, min: 3, max: 9 },
-          { id: "minecraft:gravel", zh: "沙砾", icon: "gravel", val: 25, min: 8, max: 16 }
+          { id: "minecraft:potion#fire_res", zh: "抗火药水 (potion)", icon: "water_bucket", val: 8, min: 1, max: 1 },
+          { id: "minecraft:splash_potion#fire_res", zh: "喷溅型抗火药水", icon: "water_bucket", val: 8, min: 1, max: 1 },
+          { id: "minecraft:potion#water", zh: "水瓶 (potion)", icon: "water_bucket", val: 10, min: 1, max: 1 },
+          { id: "minecraft:book#soul_speed", zh: "灵魂疾行附魔书 (book)", icon: "glint", val: 5, min: 1, max: 1 },
+          { id: "minecraft:iron_boots#soul_speed", zh: "灵魂疾行铁靴", icon: "golden_boots", val: 8, min: 1, max: 1 },
+          { id: "minecraft:iron_nugget", zh: "铁粒", icon: "iron_ingot", val: 10, min: 10, max: 36 },
+          { id: "minecraft:dried_ghast", zh: "失水恶魂 (26.4)", icon: "bone", val: 10, min: 1, max: 1 },
+          { id: "minecraft:quartz", zh: "下界石英", icon: "iron_ingot", val: 20, min: 5, max: 12 },
+          { id: "minecraft:fire_charge", zh: "火焰弹", icon: "blaze_rod", val: 40, min: 1, max: 1 },
+          { id: "minecraft:leather", zh: "皮革", icon: "saddle", val: 40, min: 2, max: 4 },
+          { id: "minecraft:soul_sand", zh: "灵魂沙", icon: "gravel", val: 40, min: 2, max: 8 },
+          { id: "minecraft:nether_brick", zh: "下界砖", icon: "netherite_ingot", val: 40, min: 2, max: 8 },
+          { id: "minecraft:spectral_arrow", zh: "光灵箭", icon: "arrow", val: 40, min: 6, max: 12 },
+          { id: "minecraft:gravel", zh: "沙砾", icon: "gravel", val: 40, min: 8, max: 16 },
+          { id: "minecraft:blackstone", zh: "黑石", icon: "misc", val: 40, min: 8, max: 16 }
         ],
         vanillaBonus: [],
         dreamBonus: []
@@ -1189,16 +1330,18 @@
       },
       {
         id: "chests/ruined_portal", label: "废弃传送门箱子", cat: "箱子", dreamFeatured: true, icon: "golden_boots",
-        mode: "weight", restWeight: 328,
+        mode: "weight", restWeight: 288,
         vanillaEntries: [
           { id: "minecraft:golden_boots", zh: "金靴子 (随机附魔)", icon: "golden_boots", val: 15, min: 1, max: 1 },
           { id: "minecraft:obsidian", zh: "黑曜石", icon: "misc", val: 40, min: 1, max: 2 },
-          { id: "minecraft:flint_and_steel", zh: "打火石", icon: "flint_and_steel", val: 15, min: 1, max: 1 }
+          { id: "minecraft:flint_and_steel", zh: "打火石", icon: "flint_and_steel", val: 40, min: 1, max: 1 },
+          { id: "minecraft:golden_apple", zh: "金苹果", icon: "golden_apple", val: 15, min: 1, max: 1 }
         ],
         dreamEntries: [
           { id: "minecraft:golden_boots", zh: "金靴子 (随机附魔)", icon: "golden_boots", val: 15, min: 1, max: 1 },
           { id: "minecraft:obsidian", zh: "黑曜石", icon: "misc", val: 40, min: 1, max: 2 },
-          { id: "minecraft:flint_and_steel", zh: "打火石", icon: "flint_and_steel", val: 15, min: 1, max: 1 }
+          { id: "minecraft:flint_and_steel", zh: "打火石", icon: "flint_and_steel", val: 40, min: 1, max: 1 },
+          { id: "minecraft:golden_apple", zh: "金苹果", icon: "golden_apple", val: 15, min: 1, max: 1 }
         ],
         vanillaBonus: [],
         dreamBonus: [
@@ -1207,18 +1350,18 @@
       },
       {
         id: "chests/desert_pyramid", label: "沙漠神殿箱子", cat: "箱子", dreamFeatured: true, icon: "glint",
-        mode: "weight", restWeight: 192,
+        mode: "weight", restWeight: 187,
         vanillaEntries: [
-          { id: "minecraft:enchanted_book", zh: "附魔书 (通用随机)", icon: "glint", val: 20, min: 1, max: 1 },
+          { id: "minecraft:book", zh: "附魔书 (book 随机附魔)", icon: "glint", val: 20, min: 1, max: 1 },
           { id: "minecraft:golden_apple", zh: "金苹果", icon: "golden_apple", val: 20, min: 1, max: 1 },
           { id: "minecraft:diamond", zh: "钻石", icon: "diamond", val: 5, min: 1, max: 3 },
-          { id: "minecraft:gunpowder", zh: "火药", icon: "gunpowder", val: 10, min: 1, max: 8 }
+          { id: "minecraft:emerald", zh: "绿宝石", icon: "emerald", val: 15, min: 1, max: 3 }
         ],
         dreamEntries: [
-          { id: "minecraft:enchanted_book", zh: "附魔书 (通用随机)", icon: "glint", val: 20, min: 1, max: 1 },
+          { id: "minecraft:book", zh: "附魔书 (book 随机附魔)", icon: "glint", val: 20, min: 1, max: 1 },
           { id: "minecraft:golden_apple", zh: "金苹果", icon: "golden_apple", val: 20, min: 1, max: 1 },
           { id: "minecraft:diamond", zh: "钻石", icon: "diamond", val: 5, min: 1, max: 3 },
-          { id: "minecraft:gunpowder", zh: "火药", icon: "gunpowder", val: 10, min: 1, max: 8 }
+          { id: "minecraft:emerald", zh: "绿宝石", icon: "emerald", val: 15, min: 1, max: 3 }
         ],
         vanillaBonus: [],
         dreamBonus: [
@@ -1228,16 +1371,46 @@
       },
       {
         id: "chests/bastion_treasure", label: "堡垒遗迹宝藏箱", cat: "箱子", dreamFeatured: false, icon: "netherite_ingot",
-        mode: "weight", restWeight: 60,
+        mode: "weight", restWeight: 86,
         vanillaEntries: [
           { id: "minecraft:netherite_ingot", zh: "下界合金锭", icon: "netherite_ingot", val: 15, min: 1, max: 1 },
-          { id: "minecraft:diamond", zh: "钻石", icon: "diamond", val: 15, min: 2, max: 6 },
-          { id: "minecraft:gold_ingot", zh: "金锭", icon: "gold_ingot", val: 25, min: 3, max: 9 }
+          { id: "minecraft:diamond_spear", zh: "钻石长矛 (26.4 随机附魔)", icon: "diamond_spear", val: 6, min: 1, max: 1 },
+          { id: "minecraft:diamond", zh: "钻石", icon: "diamond", val: 5, min: 2, max: 6 }
         ],
         dreamEntries: [
           { id: "minecraft:netherite_ingot", zh: "下界合金锭", icon: "netherite_ingot", val: 15, min: 1, max: 1 },
-          { id: "minecraft:diamond", zh: "钻石", icon: "diamond", val: 15, min: 2, max: 6 },
-          { id: "minecraft:gold_ingot", zh: "金锭", icon: "gold_ingot", val: 25, min: 3, max: 9 }
+          { id: "minecraft:diamond_spear", zh: "钻石长矛 (26.4 随机附魔)", icon: "diamond_spear", val: 6, min: 1, max: 1 },
+          { id: "minecraft:diamond", zh: "钻石", icon: "diamond", val: 5, min: 2, max: 6 }
+        ],
+        vanillaBonus: [],
+        dreamBonus: []
+      },
+      {
+        id: "chests/end_city_treasure", label: "末地城宝藏箱", cat: "箱子", dreamFeatured: false, icon: "diamond_pickaxe",
+        mode: "weight", restWeight: 56,
+        vanillaEntries: [
+          { id: "minecraft:gold_ingot", zh: "金锭", icon: "gold_ingot", val: 15, min: 2, max: 7 },
+          { id: "minecraft:iron_ingot", zh: "铁锭", icon: "iron_ingot", val: 10, min: 4, max: 8 },
+          { id: "minecraft:diamond", zh: "钻石", icon: "diamond", val: 5, min: 2, max: 7 },
+          { id: "minecraft:saddle", zh: "鞍", icon: "saddle", val: 3, min: 1, max: 1 }
+        ],
+        dreamEntries: [
+          { id: "minecraft:gold_ingot", zh: "金锭", icon: "gold_ingot", val: 15, min: 2, max: 7 },
+          { id: "minecraft:iron_ingot", zh: "铁锭", icon: "iron_ingot", val: 10, min: 4, max: 8 },
+          { id: "minecraft:diamond", zh: "钻石", icon: "diamond", val: 5, min: 2, max: 7 },
+          { id: "minecraft:saddle", zh: "鞍", icon: "saddle", val: 3, min: 1, max: 1 }
+        ],
+        vanillaBonus: [],
+        dreamBonus: []
+      },
+      {
+        id: "entities/wither_skeleton", label: "凋灵骷髅 (头颅池)", cat: "生物", dreamFeatured: false, icon: "bone",
+        mode: "prob", restWeight: 0,
+        vanillaEntries: [
+          { id: "minecraft:wither_skeleton_skull", zh: "凋灵骷髅头颅 (无抢夺)", icon: "bone", val: 2.5, min: 1, max: 1 }
+        ],
+        dreamEntries: [
+          { id: "minecraft:wither_skeleton_skull", zh: "凋灵骷髅头颅 (无抢夺)", icon: "bone", val: 2.5, min: 1, max: 1 }
         ],
         vanillaBonus: [],
         dreamBonus: []
@@ -1250,6 +1423,24 @@
         ],
         dreamEntries: [
           { id: "minecraft:flint", zh: "燧石 (无时运基础)", icon: "flint", val: 10, min: 1, max: 1 }
+        ],
+        vanillaBonus: [],
+        dreamBonus: []
+      },
+      {
+        id: "archaeology/desert_pyramid", label: "沙漠神殿考古可疑沙子", cat: "其他", dreamFeatured: false, icon: "tnt",
+        mode: "weight", restWeight: 4,
+        vanillaEntries: [
+          { id: "minecraft:diamond", zh: "钻石", icon: "diamond", val: 1, min: 1, max: 1 },
+          { id: "minecraft:tnt", zh: "TNT", icon: "tnt", val: 1, min: 1, max: 1 },
+          { id: "minecraft:gunpowder", zh: "火药", icon: "gunpowder", val: 1, min: 1, max: 1 },
+          { id: "minecraft:emerald", zh: "绿宝石", icon: "emerald", val: 1, min: 1, max: 1 }
+        ],
+        dreamEntries: [
+          { id: "minecraft:diamond", zh: "钻石", icon: "diamond", val: 1, min: 1, max: 1 },
+          { id: "minecraft:tnt", zh: "TNT", icon: "tnt", val: 1, min: 1, max: 1 },
+          { id: "minecraft:gunpowder", zh: "火药", icon: "gunpowder", val: 1, min: 1, max: 1 },
+          { id: "minecraft:emerald", zh: "绿宝石", icon: "emerald", val: 1, min: 1, max: 1 }
         ],
         vanillaBonus: [],
         dreamBonus: []
@@ -1397,15 +1588,22 @@
       const list = document.getElementById("listBox");
       list.innerHTML = "";
 
+      if (state.currentMod === "loot") {
+        renderLootWorkbench(list, locked);
+        return;
+      }
+
       if (state.search.trim()) {
         const q = state.search.trim().toLowerCase();
-        const found = OPTIONS.filter(o => o.name.toLowerCase().includes(q) || o.cat.toLowerCase().includes(q));
+        const found = OPTIONS.filter(o =>
+          o.mod === state.currentMod &&
+          (o.name.toLowerCase().includes(q) || o.id.toLowerCase().includes(q) || o.cat.toLowerCase().includes(q))
+        );
         renderOptionsList(list, found, locked);
         return;
       }
 
-      if (state.currentMod === "loot") renderLootWorkbench(list, locked);
-      else renderOptionsList(list, OPTIONS.filter(o => o.mod === state.currentMod), locked);
+      renderOptionsList(list, OPTIONS.filter(o => o.mod === state.currentMod), locked);
     }
 
     function renderOptionsList(container, items, locked) {
@@ -1547,30 +1745,64 @@
           infBtn.disabled = disabled;
           infBtn.className = `mc-btn mc-btn-inf${val.inf ? " mc-btn-dream" : ""}`;
           infBtn.textContent = val.inf ? "∞ 无限" : "限距";
-          infBtn.onclick = () => { state.vals[o.id] = { ...val, inf: !val.inf }; render(); };
+          infBtn.onclick = () => { state.vals[o.id] = { ...val, inf: !val.inf }; state.editingId = null; render(); };
+          right.appendChild(infBtn);
 
-          const ratio = Math.max(0, Math.min(1, (val.val - o.min) / (o.max - o.min)));
-          const track = document.createElement("div");
-          track.className = `mc-slider-track is-narrow${(disabled || val.inf) ? " is-disabled" : ""}`;
-          const handle = document.createElement("div");
-          handle.className = "mc-slider-handle";
-          handle.style.left = `calc(${(ratio * 100).toFixed(2)}% - ${(ratio * 16).toFixed(2)}px)`;
-          const txt = document.createElement("span");
-          txt.className = "mc-slider-label mc-txt";
-          txt.textContent = val.inf ? "无视距离" : `+${val.val.toFixed(1)}${o.unit}`;
-          const inp = document.createElement("input");
-          inp.type = "range"; inp.className = "mc-slider-native";
-          inp.min = o.min; inp.max = o.max; inp.step = o.step; inp.value = val.val; inp.disabled = disabled || val.inf;
-          inp.oninput = () => {
-            const nv = Number(inp.value);
-            state.vals[o.id] = { ...val, val: nv };
-            const r = (nv - o.min) / (o.max - o.min);
-            handle.style.left = `calc(${(r * 100).toFixed(2)}% - ${(r * 16).toFixed(2)}px)`;
-            txt.textContent = `+${nv.toFixed(1)}${o.unit}`;
-          };
-          inp.onchange = () => render();
-          track.appendChild(handle); track.appendChild(txt); track.appendChild(inp);
-          right.appendChild(infBtn); right.appendChild(track);
+          if (state.editingId === o.id && !disabled && !val.inf) {
+            const box = document.createElement("input");
+            box.type = "number";
+            box.step = o.step;
+            box.value = Number(val.val).toFixed(o.dec);
+            box.className = "mc-textfield mc-textfield-edit";
+            box.style.width = "144px";
+            const ok = document.createElement("button");
+            ok.className = "mc-btn mc-btn-dream mc-btn-icon";
+            ok.textContent = "✓";
+            const commit = () => {
+              let nv = parseFloat(box.value);
+              if (Number.isNaN(nv)) nv = o.vanilla.val;
+              nv = Math.max(o.min, Math.min(o.max, nv));
+              state.vals[o.id] = { ...val, val: Number(nv.toFixed(o.dec)) };
+              state.editingId = null;
+              render();
+            };
+            ok.onclick = commit;
+            box.onkeydown = e => { if (e.key === "Enter") commit(); };
+            right.appendChild(box);
+            right.appendChild(ok);
+            setTimeout(() => { box.focus(); box.select(); }, 10);
+          } else {
+            const ratio = Math.max(0, Math.min(1, (val.val - o.min) / (o.max - o.min)));
+            const track = document.createElement("div");
+            track.className = `mc-slider-track is-narrow${(disabled || val.inf) ? " is-disabled" : ""}`;
+            const handle = document.createElement("div");
+            handle.className = "mc-slider-handle";
+            handle.style.left = `calc(${(ratio * 100).toFixed(2)}% - ${(ratio * 16).toFixed(2)}px)`;
+            const txt = document.createElement("span");
+            txt.className = "mc-slider-label mc-txt";
+            txt.textContent = val.inf ? "无视距离" : `+${val.val.toFixed(1)}${o.unit}`;
+            const inp = document.createElement("input");
+            inp.type = "range"; inp.className = "mc-slider-native";
+            inp.min = o.min; inp.max = o.max; inp.step = o.step; inp.value = val.val; inp.disabled = disabled || val.inf;
+            inp.oninput = () => {
+              const nv = Number(inp.value);
+              state.vals[o.id] = { ...val, val: nv };
+              const r = (nv - o.min) / (o.max - o.min);
+              handle.style.left = `calc(${(r * 100).toFixed(2)}% - ${(r * 16).toFixed(2)}px)`;
+              txt.textContent = `+${nv.toFixed(1)}${o.unit}`;
+            };
+            inp.onchange = () => render();
+            track.appendChild(handle); track.appendChild(txt); track.appendChild(inp);
+
+            const editBtn = document.createElement("button");
+            editBtn.disabled = disabled || val.inf;
+            editBtn.className = "mc-btn mc-btn-icon";
+            editBtn.textContent = "✎";
+            editBtn.onclick = () => { state.editingId = o.id; render(); };
+
+            right.appendChild(track);
+            right.appendChild(editBtn);
+          }
         }
 
         const resetBtn = document.createElement("button");
@@ -1593,7 +1825,7 @@
 
       const catWrap = document.createElement("div");
       catWrap.className = "mc-row-tight";
-      ["全部", "★Dream涉事", "箱子", "生物", "玩法", "方块"].forEach(cat => {
+      ["全部", "★Dream涉事", "箱子", "生物", "玩法", "方块", "其他"].forEach(cat => {
         const b = document.createElement("button");
         b.className = `mc-btn mc-btn-sm${state.lootCat === cat ? " mc-tab-active" : ""}`;
         b.textContent = cat;
@@ -1729,7 +1961,7 @@
         txt.textContent = pct;
         const inp = document.createElement("input");
         inp.type = "range"; inp.className = "mc-slider-native";
-        inp.min = 0; inp.max = maxV; inp.value = entry.val; inp.disabled = locked;
+        inp.min = 0; inp.max = maxV; inp.step = t.mode === "weight" ? 1 : 0.5; inp.value = entry.val; inp.disabled = locked;
         inp.oninput = () => {
           entry.val = Number(inp.value);
           const tw = t.mode === "weight" ? (t.restWeight + cur.entries.reduce((s, e) => s + e.val, 0)) : 100;
@@ -1931,6 +2163,12 @@
       state.screen = "sub";
       state.currentMod = "loot";
       state.lootId = "chests/ruined_portal";
+      if (AUTH_STATES[state.authIdx].locked) {
+        state.pickerOpen = false;
+        flashToolbar("未授权猎人只读态下禁止打开物品注入弹窗");
+        render();
+        return;
+      }
       state.pickerOpen = true;
       render();
       setTimeout(() => document.getElementById("itemPickerSearch").focus(), 20);
@@ -1942,6 +2180,11 @@
     };
     document.getElementById("cycleAuthBtn").onclick = () => {
       state.authIdx = (state.authIdx + 1) % AUTH_STATES.length;
+      if (AUTH_STATES[state.authIdx].locked) {
+        state.pickerOpen = false;
+        state.editingId = null;
+        document.getElementById("mcTooltip").classList.add("mc-hidden");
+      }
       render();
     };
     document.getElementById("backHubBtn").onclick = () => { state.screen = "hub"; render(); };
@@ -1967,6 +2210,12 @@
       render();
     };
     document.getElementById("confirmInjectBtn").onclick = () => {
+      if (AUTH_STATES[state.authIdx].locked) {
+        state.pickerOpen = false;
+        document.getElementById("mcTooltip").classList.add("mc-hidden");
+        render();
+        return;
+      }
       const t = LOOT_TABLES.find(x => x.id === state.lootId);
       const sel = state.pickerSelectedItem;
       if (t && sel) {
