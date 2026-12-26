@@ -302,7 +302,7 @@ public final class OptionRegistry {
 	}
 
 	// =========================================================================
-	// Modules 6-11: Evidence Hiding (20 options total)
+	// Modules 6-11: Evidence Hiding (21 options total)
 	// =========================================================================
 	private static void registerEvidenceOptions() {
 		// 6. coords (2 options)
@@ -340,11 +340,13 @@ public final class OptionRegistry {
 		reg(OptionSpec.bool("close_item", "close_anomaly", caG, caGt, "最后取出物品重开容器时重现", false, true).recBool().syncToServer().build());
 		reg(OptionSpec.bool("close_vis", "close_anomaly", caG, caGt, "同步触发状态栏 / 云朵 / 附魔跳变", false, true).recBool().syncToServer().build());
 
-		// 11. misc (6 options, 1 group)
+		// 11. misc (7 options, 1 group)
 		final String mG = "misc_main";
 		final String mGt = "其他";
 		reg(OptionSpec.bool("end_xp", "misc", mG, mGt, "接近黑曜石柱时 >100 经验重置为 100 (7级)", false, true).icon("obsidian").recBool().syncToServer().build());
 		reg(OptionSpec.slider("end_xp_dist", "misc", mG, mGt, "黑曜石柱触发距离", 2.0, 48.0, 0.5, 1, " 格", 12.0, 12.0).dep("end_xp", Boolean.TRUE).syncToServer().build());
+		reg(OptionSpec.cycle("death_xp", "misc", mG, mGt, "玩家死亡经验掉落",
+			List.of("正常", "关闭", "原样掉落"), "正常", "正常").icon("experience_bottle").recOption("正常").syncToServer().build());
 		reg(OptionSpec.bool("slime_chunk", "misc", mG, mGt, "在任何区块生成史莱姆", false, true).icon("slime_ball").recBool().syncToServer().build());
 		reg(OptionSpec.bool("gravel_flint", "misc", mG, mGt, "首次挖掘沙砾不掉落燧石", false, true).icon("gravel").recBool().syncToServer().build());
 		reg(OptionSpec.bool("f3_small", "misc", mG, mGt, "录制模组定制精简小 F3 界面", false, true).recBool().build());
