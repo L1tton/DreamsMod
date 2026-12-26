@@ -68,11 +68,10 @@ public final class TargetPlayerManager {
 		savedData = data;
 		lastPublishedState = server.isPublished();
 
-		if (!server.isDedicatedServer() && !data.isInitializedSingleplayer()) {
+		if (!server.isDedicatedServer() && !server.isPublished()) {
 			GameProfile sp = server.getSingleplayerProfile();
 			if (sp != null && sp.id() != null) {
-				data.addTarget(sp.id());
-				data.markInitializedSingleplayer();
+				data.syncSingleplayerOwner(sp.id());
 			}
 		}
 	}
@@ -124,10 +123,9 @@ public final class TargetPlayerManager {
 
 	public static void onPlayerJoin(ServerPlayer player, MinecraftServer server) {
 		DreamsSavedData data = getOrLoadSavedData(server);
-		if (data != null && !server.isDedicatedServer() && !data.isInitializedSingleplayer()
+		if (data != null && !server.isDedicatedServer() && !server.isPublished()
 			&& server.isSingleplayerOwner(player.nameAndId())) {
-			data.addTarget(player.getUUID());
-			data.markInitializedSingleplayer();
+			data.syncSingleplayerOwner(player.getUUID());
 		}
 		syncAuthStateToPlayer(server, player);
 		syncLootCatalogToPlayer(server, player);

@@ -25,6 +25,8 @@
 
 @rem Set local scope for the variables, and ensure extensions are enabled
 setlocal EnableExtensions
+@chcp 65001 >NUL 2>&1
+@ver >NUL
 
 @rem Catch executions from older scripts and ensure they exit cleanly.
 @rem This can be removed once we can be reasonably confident that few people
@@ -63,7 +65,7 @@ set APP_HOME=%DIRNAME%
 for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi
 
 @rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
-set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m"
+set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m" "-Dfile.encoding=UTF-8"
 
 @rem Find java.exe
 if defined JAVA_HOME goto findJavaFromJavaHome

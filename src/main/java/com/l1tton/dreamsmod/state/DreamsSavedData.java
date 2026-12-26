@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,6 +14,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jspecify.annotations.Nullable;
 
 /**
  * World-global persistent state saved to {@code <world>/data/dreamsmod/state.dat}
@@ -26,7 +28,9 @@ public final class DreamsSavedData extends SavedData {
 			UUIDUtil.STRING_CODEC.listOf().optionalFieldOf("mined_first_gravel_players", List.of())
 				.forGetter(data -> new ArrayList<>(data.minedFirstGravelPlayers)),
 			Codec.BOOL.optionalFieldOf("initialized_singleplayer", false)
-				.forGetter(data -> data.initializedSingleplayer)
+				.forGetter(data -> data.initializedSingleplayer),
+			UUIDUtil.STRING_CODEC.optionalFieldOf("last_singleplayer_owner")
+				.forGetter(data -> Optional.ofNullable(data.lastSingleplayerOwner))
 		).apply(instance, DreamsSavedData::new)
 	);
 
@@ -40,15 +44,22 @@ public final class DreamsSavedData extends SavedData {
 	private final Set<UUID> targetPlayers = ConcurrentHashMap.newKeySet();
 	private final Set<UUID> minedFirstGravelPlayers = ConcurrentHashMap.newKeySet();
 	private volatile boolean initializedSingleplayer;
+	private volatile @Nullable UUID lastSingleplayerOwner;
 
 	public DreamsSavedData() {
-		this(List.of(), List.of(), false);
+		this(List.of(), List.of(), false, Optional.empty());
 	}
 
-	private DreamsSavedData(List<UUID> targetPlayers, List<UUID> minedFirstGravelPlayers, boolean initializedSingleplayer) {
+	private DreamsSavedData(
+		List<UUID> targetPlayers,
+		List<UUID> minedFirstGravelPlayers,
+		boolean initializedSingleplayer,
+		Optional<UUID> lastSingleplayerOwner
+	) {
 		this.targetPlayers.addAll(targetPlayers);
 		this.minedFirstGravelPlayers.addAll(minedFirstGravelPlayers);
 		this.initializedSingleplayer = initializedSingleplayer;
+		this.lastSingleplayerOwner = lastSingleplayerOwner.orElse(null);
 	}
 
 	public Set<UUID> getTargetPlayers() {
@@ -110,5 +121,42 @@ public final class DreamsSavedData extends SavedData {
 			this.initializedSingleplayer = true;
 			this.setDirty();
 		}
+	}
+
+	public @Nullable UUID getLastSingleplayerOwner() {
+		return this.lastSingleplayerOwner;
+	}
+
+	/**
+	 * Ensures the current solo singleplayer host UUID is always present in {@code targetPlayers}.
+	 * If the offline/dev host UUID changed since the previous load, evicts the stale previous owner UUID
+	 * while preserving any manually added multiplayer target UUIDs.
+	 */
+	public boolean syncSingleplayerOwner(@Nullable UUID currentOwnerUuid) {
+		if (currentOwnerUuid == null) {
+			return false;
+		}
+		boolean changed = false;
+		UUID previous = this.lastSingleplayerOwner;
+		if (previous != null && !previous.equals(currentOwnerUuid)) {
+			if (this.targetPlayers.remove(previous)) {
+				changed = true;
+			}
+		}
+		if (this.targetPlayers.add(currentOwnerUuid)) {
+			changed = true;
+		}
+		if (!currentOwnerUuid.equals(previous)) {
+			this.lastSingleplayerOwner = currentOwnerUuid;
+			changed = true;
+		}
+		if (!this.initializedSingleplayer) {
+			this.initializedSingleplayer = true;
+			changed = true;
+		}
+		if (changed) {
+			this.setDirty();
+		}
+		return changed;
 	}
 }
