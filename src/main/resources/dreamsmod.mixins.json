@@ -18,6 +18,7 @@
 		"evidence.BiomeEvidenceMixin",
 		"evidence.BlockStateBaseEvidenceMixin",
 		"evidence.GravelFirstDropMixin",
+		"evidence.PlayerDeathXpMixin",
 		"evidence.ServerGamePacketListenerEvidenceMixin",
 		"evidence.ServerPlayerEvidenceMixin",
 		"evidence.SlimeSpawnMixin",
