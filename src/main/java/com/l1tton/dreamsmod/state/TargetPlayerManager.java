@@ -45,6 +45,7 @@ public final class TargetPlayerManager {
 	}
 
 	private static volatile @Nullable MinecraftServer currentServer;
+	private static volatile @Nullable Thread serverThread;
 	private static volatile @Nullable DreamsSavedData savedData;
 	private static volatile boolean lastPublishedState;
 	private static volatile List<PlayerPosSnapshot> playerPosSnapshots = List.of();
@@ -62,6 +63,7 @@ public final class TargetPlayerManager {
 	// =========================================================================
 	public static void onServerStarted(MinecraftServer server) {
 		currentServer = server;
+		serverThread = server.getRunningThread();
 		SERVER_CONFIGS.clear();
 		playerPosSnapshots = List.of();
 		DreamsSavedData data = server.getDataStorage().computeIfAbsent(DreamsSavedData.TYPE);
@@ -79,11 +81,30 @@ public final class TargetPlayerManager {
 	public static void onServerStopped(MinecraftServer server) {
 		if (currentServer == server) {
 			currentServer = null;
+			serverThread = null;
 			savedData = null;
 			SERVER_CONFIGS.clear();
 			playerPosSnapshots = List.of();
 			lastPublishedState = false;
 		}
+	}
+
+	/**
+	 * Common-safe check for whether the current thread is the active server thread
+	 * (dedicated server or local integrated server). Used to isolate client-only
+	 * visual hooks from integrated server logic in Open-to-LAN sessions with zero delay.
+	 */
+	public static boolean isServerThread() {
+		Thread thread = serverThread;
+		return thread != null && Thread.currentThread() == thread;
+	}
+
+	/**
+	 * Common-safe 0-tick check for whether the current server is dedicated or published to LAN.
+	 */
+	public static boolean isCurrentServerPublished() {
+		MinecraftServer server = currentServer;
+		return server != null && (server.isDedicatedServer() || server.isPublished());
 	}
 
 	public static void onEndServerTick(MinecraftServer server) {
@@ -115,7 +136,7 @@ public final class TargetPlayerManager {
 				player.getX(),
 				player.getY(),
 				player.getZ(),
-				isTarget(player.getUUID())
+				isEffectiveTarget(player)
 			));
 		}
 		playerPosSnapshots = Collections.unmodifiableList(snap);
@@ -130,6 +151,15 @@ public final class TargetPlayerManager {
 		syncAuthStateToPlayer(server, player);
 		syncLootCatalogToPlayer(server, player);
 		notifyPlayerState(player);
+	}
+
+	public static void onPlayerDisconnect(@Nullable ServerPlayer player) {
+		if (player == null) {
+			return;
+		}
+		UUID uuid = player.getUUID();
+		SERVER_CONFIGS.remove(uuid);
+		notifyConfigInvalidated(uuid);
 	}
 
 	public static void onPlayerRespawn(ServerPlayer newPlayer) {
@@ -181,6 +211,8 @@ public final class TargetPlayerManager {
 			notifyConfigInvalidated(uuid);
 			ServerPlayer online = server.getPlayerList().getPlayer(uuid);
 			if (online != null) {
+				syncAuthStateToPlayer(server, online);
+				syncLootCatalogToPlayer(server, online);
 				notifyPlayerState(online);
 			}
 		}
@@ -194,9 +226,12 @@ public final class TargetPlayerManager {
 		}
 		boolean removed = data.removeTarget(uuid);
 		if (removed) {
+			SERVER_CONFIGS.remove(uuid);
 			notifyConfigInvalidated(uuid);
 			ServerPlayer online = server.getPlayerList().getPlayer(uuid);
 			if (online != null) {
+				syncAuthStateToPlayer(server, online);
+				DreamsModNetworking.sendLootCatalog(online, List.of());
 				notifyPlayerState(online);
 			}
 		}
@@ -209,10 +244,13 @@ public final class TargetPlayerManager {
 			return List.of();
 		}
 		List<UUID> removed = data.clearTargets();
+		SERVER_CONFIGS.clear();
 		for (UUID uuid : removed) {
 			notifyConfigInvalidated(uuid);
 			ServerPlayer online = server.getPlayerList().getPlayer(uuid);
 			if (online != null) {
+				syncAuthStateToPlayer(server, online);
+				DreamsModNetworking.sendLootCatalog(online, List.of());
 				notifyPlayerState(online);
 			}
 		}
@@ -242,9 +280,9 @@ public final class TargetPlayerManager {
 	// =========================================================================
 
 	/**
-	 * Universal dual-side check for whether an entity is an authorized target player.
-	 * On server side: checks {@link #isTarget(UUID)}.
-	 * On client side: checks {@code player.isLocalPlayer() && ClientConfigBridge.isClientAuthorized()}.
+	 * Universal dual-side check for whether an entity is an authorized target player whose master switch is enabled.
+	 * On server side: checks {@link #isTarget(UUID)} and {@link PlayerDreamsConfig#isEnabled()}.
+	 * On client side: checks {@code player.isLocalPlayer() && ClientConfigBridge.isFunctionalityEnabled()}.
 	 */
 	public static boolean isEffectiveTarget(@Nullable Entity entity) {
 		if (!(entity instanceof Player player)) {
@@ -310,7 +348,7 @@ public final class TargetPlayerManager {
 			return null;
 		}
 		Player nearest = level.getNearestPlayer(x, y, z, maxDist, false);
-		if (nearest instanceof ServerPlayer sp && isTarget(sp.getUUID())) {
+		if (nearest instanceof ServerPlayer sp && isEffectiveTarget(sp)) {
 			return sp;
 		}
 		return null;
@@ -431,6 +469,9 @@ public final class TargetPlayerManager {
 	}
 
 	public static void syncLootCatalogToPlayer(MinecraftServer server, ServerPlayer player) {
+		if (player == null || !isTarget(player.getUUID())) {
+			return;
+		}
 		Function<MinecraftServer, List<LootTableSummaryDto>> provider = lootCatalogProvider;
 		if (provider == null) {
 			return;
@@ -451,7 +492,9 @@ public final class TargetPlayerManager {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			DreamsModNetworking.sendLootCatalog(player, catalog);
+			if (isTarget(player.getUUID())) {
+				DreamsModNetworking.sendLootCatalog(player, catalog);
+			}
 		}
 	}
 }

@@ -25,14 +25,14 @@ public final class EvidenceClientController {
 
 	private static final SecureRandom RANDOM = new SecureRandom();
 
-	private static boolean lastShieldActive = false;
-	private static boolean lastSkipCollision = true;
+	private static volatile boolean lastShieldActive = false;
+	private static volatile boolean lastSkipCollision = true;
 
-	private static long virtualCloudTickOffset = 0L;
-	private static long virtualGlintMillisOffset = 0L;
-	private static int secondTickAccumulator = 0;
+	private static volatile long virtualCloudTickOffset = 0L;
+	private static volatile long virtualGlintMillisOffset = 0L;
+	private static volatile int secondTickAccumulator = 0;
 
-	private static boolean f3YawResetRequested = false;
+	private static volatile boolean f3YawResetRequested = false;
 
 	private EvidenceClientController() {
 	}
@@ -64,6 +64,12 @@ public final class EvidenceClientController {
 	 */
 	public static void syncCoordShieldState() {
 		boolean authorized = ClientConfigBridge.isFunctionalityEnabled();
+		if (!authorized) {
+			virtualCloudTickOffset = 0L;
+			virtualGlintMillisOffset = 0L;
+			secondTickAccumulator = 0;
+			HudClockState.resetVirtualClocks();
+		}
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
 		boolean shieldActive = authorized && COORD_SHIELD_ON.equals(cfg.getCycle("coord_shield"));
 

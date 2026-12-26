@@ -31,7 +31,7 @@ public abstract class BlockStateBaseEvidenceMixin {
 
 	@Inject(method = "getSeed", at = @At("RETURN"), cancellable = true)
 	private void dreamsmod$obfuscateBlockSeed(BlockPos pos, CallbackInfoReturnable<Long> cir) {
-		if (CoordShieldState.isActive()) {
+		if (CoordShieldState.isActiveForClientRender()) {
 			cir.setReturnValue(CoordShieldState.mixBlockSeed(cir.getReturnValueJ()));
 		}
 	}

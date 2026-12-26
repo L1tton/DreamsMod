@@ -206,6 +206,10 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 	}
 
 	private void onOptionCommitted(boolean triggerVisualRefresh) {
+		if (DreamUiStyle.isReadOnlyLocked()) {
+			this.refreshAllStates();
+			return;
+		}
 		DreamUiStyle.commitConfigChange(triggerVisualRefresh);
 		this.refreshAllStates();
 	}
@@ -246,16 +250,17 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 
 	private void refreshLiveBadges() {
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
+		boolean locked = DreamUiStyle.isReadOnlyLocked();
 		for (Map.Entry<String, DreamStoneButton> entry : this.tabButtons.entrySet()) {
 			ModuleSpec mod = OptionRegistry.getModule(entry.getKey());
 			if (mod == null) {
 				continue;
 			}
-			int count = cfg.countModifiedModule(mod.id());
+			int count = locked ? 0 : cfg.countModifiedModule(mod.id());
 			entry.getValue().setMessage(Component.literal(count > 0 ? mod.title() + " (" + count + ")" : mod.title()));
 		}
 		if (this.moduleResetBtn != null) {
-			this.moduleResetBtn.active = !DreamUiStyle.isReadOnlyLocked() && cfg.countModifiedModule(this.module.id()) > 0;
+			this.moduleResetBtn.active = !locked && cfg.countModifiedModule(this.module.id()) > 0;
 		}
 	}
 
@@ -294,9 +299,22 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 
 	@Override
 	protected void flushPendingEdits() {
+		if (DreamUiStyle.isReadOnlyLocked()) {
+			this.discardPendingEdits();
+			return;
+		}
 		if (this.optionList != null) {
 			for (DreamOptionRowBase row : this.optionList.getListEntries()) {
 				row.flushPending();
+			}
+		}
+	}
+
+	@Override
+	protected void discardPendingEdits() {
+		if (this.optionList != null) {
+			for (DreamOptionRowBase row : this.optionList.getListEntries()) {
+				row.discardPending();
 			}
 		}
 	}

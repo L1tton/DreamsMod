@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ClientConfigBridge {
 	private static final PlayerDreamsConfig CLIENT_CONFIG = new PlayerDreamsConfig();
-	private static volatile ClientAuthState authState = ClientAuthState.MULTIPLAYER_READONLY;
+	private static volatile ClientAuthState authState = ClientAuthState.UNMODDED_SERVER;
 	private static volatile String authDisplayName = "";
 	private static volatile boolean multiplayerOrPublished = false;
 	private static volatile List<LootTableSummaryDto> lootCatalog = List.of();
@@ -31,6 +31,10 @@ public final class ClientConfigBridge {
 
 	public static ClientAuthState getAuthState() {
 		return authState;
+	}
+
+	public static boolean isServerModded() {
+		return authState.isServerModded();
 	}
 
 	public static boolean isClientAuthorized() {
@@ -60,14 +64,23 @@ public final class ClientConfigBridge {
 	}
 
 	public static void updateAuthState(ClientAuthState newState, String displayName, boolean isMultiplayerOrPublished) {
-		authState = newState == null ? ClientAuthState.MULTIPLAYER_READONLY : newState;
-		authDisplayName = displayName == null ? "" : displayName;
-		multiplayerOrPublished = isMultiplayerOrPublished;
+		ClientAuthState resolved = newState == null ? ClientAuthState.UNMODDED_SERVER : newState;
+		authState = resolved;
+		authDisplayName = (resolved == ClientAuthState.UNMODDED_SERVER || displayName == null) ? "" : displayName;
+		multiplayerOrPublished = resolved != ClientAuthState.UNMODDED_SERVER && isMultiplayerOrPublished;
+		boolean clearedCatalog = false;
+		if (!resolved.isAuthorized()) {
+			lootCatalog = List.of();
+			clearedCatalog = true;
+		}
 		notifyClientChanged();
+		if (clearedCatalog) {
+			notifyLootCatalogChanged();
+		}
 	}
 
 	public static void resetOnDisconnect() {
-		authState = ClientAuthState.MULTIPLAYER_READONLY;
+		authState = ClientAuthState.UNMODDED_SERVER;
 		authDisplayName = "";
 		multiplayerOrPublished = false;
 		lootCatalog = List.of();
@@ -80,7 +93,11 @@ public final class ClientConfigBridge {
 	}
 
 	public static void setLootCatalog(List<LootTableSummaryDto> tables) {
-		lootCatalog = tables == null ? List.of() : List.copyOf(tables);
+		if (!isClientAuthorized() || tables == null || tables.isEmpty()) {
+			lootCatalog = List.of();
+		} else {
+			lootCatalog = List.copyOf(tables);
+		}
 		notifyLootCatalogChanged();
 	}
 
@@ -122,6 +139,9 @@ public final class ClientConfigBridge {
 	 * Called by GUI on slider release, edit commit, toggle/cycle/preset/reset, or screen close.
 	 */
 	public static void saveAndSyncToServer() {
+		if (!isClientAuthorized()) {
+			return;
+		}
 		DreamsConfigStorage.save(CLIENT_CONFIG);
 		notifyClientChanged();
 		Runnable action = syncToServerAction;
@@ -131,6 +151,9 @@ public final class ClientConfigBridge {
 	}
 
 	public static void saveClientConfigOnly() {
+		if (!isClientAuthorized()) {
+			return;
+		}
 		DreamsConfigStorage.save(CLIENT_CONFIG);
 		notifyClientChanged();
 	}

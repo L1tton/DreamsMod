@@ -42,6 +42,9 @@ public class DreamsMod implements ModInitializer {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 			TargetPlayerManager.onPlayerJoin(handler.getPlayer(), server)
 		);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+			TargetPlayerManager.onPlayerDisconnect(handler.getPlayer())
+		);
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
 			TargetPlayerManager.onPlayerRespawn(newPlayer)
 		);

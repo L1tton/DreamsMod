@@ -1,5 +1,6 @@
 package com.l1tton.dreamsmod.client.gui.widget;
 
+import com.l1tton.dreamsmod.client.gui.DreamUiStyle;
 import com.l1tton.dreamsmod.config.OptionSpec;
 import com.l1tton.dreamsmod.config.PlayerDreamsConfig;
 import java.util.List;
@@ -24,6 +25,9 @@ public class DreamCycleRow extends DreamOptionRowBase {
 		this.spec = spec;
 		this.config = config;
 		this.cycleBtn = new DreamStoneButton(0, 0, CONTROL_WIDTH, CONTROL_HEIGHT, Component.empty(), () -> {
+			if (DreamUiStyle.isReadOnlyLocked() || this.depOff) {
+				return;
+			}
 			List<String> opts = spec.cycleOptions();
 			if (opts.isEmpty()) {
 				return;
@@ -35,6 +39,9 @@ public class DreamCycleRow extends DreamOptionRowBase {
 			onChange.accept(spec.triggersVisualRefresh());
 		});
 		this.resetBtn = new DreamStoneButton(0, 0, RESET_WIDTH, CONTROL_HEIGHT, "重置", () -> {
+			if (DreamUiStyle.isReadOnlyLocked() || this.depOff) {
+				return;
+			}
 			config.resetOption(spec.id());
 			onChange.accept(spec.triggersVisualRefresh());
 		});

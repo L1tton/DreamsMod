@@ -1,6 +1,7 @@
 package com.l1tton.dreamsmod.config.loot;
 
 import io.netty.buffer.ByteBuf;
+import io.netty.handler.codec.DecoderException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -14,13 +15,17 @@ public record LootTableOverride(
 	int bonusRolls,
 	List<BonusLootEntryDto> bonusEntries
 ) {
+	public static final int MAX_BONUS_ROLLS = 64;
+	private static final int MAX_WIRE_ENTRY_OVERRIDES = 256;
+	private static final int MAX_WIRE_BONUS_ENTRIES = 128;
+
 	public static final LootTableOverride EMPTY = new LootTableOverride(Map.of(), 1, List.of());
 
 	public LootTableOverride {
 		entryOverrides = entryOverrides == null || entryOverrides.isEmpty()
 			? Map.of()
 			: Collections.unmodifiableMap(new LinkedHashMap<>(entryOverrides));
-		bonusRolls = Math.max(1, bonusRolls);
+		bonusRolls = Math.clamp(bonusRolls, 1, MAX_BONUS_ROLLS);
 		bonusEntries = bonusEntries == null || bonusEntries.isEmpty()
 			? List.of()
 			: List.copyOf(bonusEntries);
@@ -46,7 +51,7 @@ public record LootTableOverride(
 	}
 
 	public LootTableOverride withBonusRolls(int newRolls) {
-		return new LootTableOverride(this.entryOverrides, Math.max(1, newRolls), this.bonusEntries);
+		return new LootTableOverride(this.entryOverrides, Math.clamp(newRolls, 1, MAX_BONUS_ROLLS), this.bonusEntries);
 	}
 
 	public LootTableOverride withBonusEntries(List<BonusLootEntryDto> newEntries) {
@@ -68,6 +73,9 @@ public record LootTableOverride(
 		},
 		buf -> {
 			int ovCount = ByteBufCodecs.VAR_INT.decode(buf);
+			if (ovCount < 0 || ovCount > MAX_WIRE_ENTRY_OVERRIDES) {
+				throw new DecoderException("Invalid loot entry override count: " + ovCount);
+			}
 			Map<String, LootEntryOverride> ovs = new LinkedHashMap<>();
 			for (int i = 0; i < ovCount; i++) {
 				String key = ByteBufCodecs.STRING_UTF8.decode(buf);
@@ -75,8 +83,14 @@ public record LootTableOverride(
 				ovs.put(key, ov);
 			}
 			int bonusRolls = ByteBufCodecs.VAR_INT.decode(buf);
+			if (bonusRolls < 0 || bonusRolls > MAX_BONUS_ROLLS) {
+				throw new DecoderException("Invalid loot bonusRolls: " + bonusRolls);
+			}
 			int bonusCount = ByteBufCodecs.VAR_INT.decode(buf);
-			List<BonusLootEntryDto> bonuses = new ArrayList<>(Math.min(bonusCount, 128));
+			if (bonusCount < 0 || bonusCount > MAX_WIRE_BONUS_ENTRIES) {
+				throw new DecoderException("Invalid loot bonus entry count: " + bonusCount);
+			}
+			List<BonusLootEntryDto> bonuses = new ArrayList<>(bonusCount);
 			for (int i = 0; i < bonusCount; i++) {
 				bonuses.add(BonusLootEntryDto.STREAM_CODEC.decode(buf));
 			}

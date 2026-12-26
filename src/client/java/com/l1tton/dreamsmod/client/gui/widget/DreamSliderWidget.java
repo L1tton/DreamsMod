@@ -62,8 +62,15 @@ public class DreamSliderWidget extends AbstractSliderButton {
 		if (this.dirtySincePress) {
 			this.dirtySincePress = false;
 			this.userDragging = false;
-			this.onCommit.run();
+			if (this.active && !DreamUiStyle.isReadOnlyLocked()) {
+				this.onCommit.run();
+			}
 		}
+	}
+
+	public void discardPendingCommit() {
+		this.dirtySincePress = false;
+		this.userDragging = false;
 	}
 
 	@Override
@@ -73,6 +80,11 @@ public class DreamSliderWidget extends AbstractSliderButton {
 
 	@Override
 	protected void applyValue() {
+		if (!this.active || DreamUiStyle.isReadOnlyLocked()) {
+			this.dirtySincePress = false;
+			this.userDragging = false;
+			return;
+		}
 		this.dirtySincePress = true;
 		this.onPreviewRatio.accept(this.value);
 		this.updateMessage();
@@ -80,7 +92,11 @@ public class DreamSliderWidget extends AbstractSliderButton {
 
 	@Override
 	public void onClick(MouseButtonEvent event, boolean doubleClick) {
-		this.userDragging = this.active;
+		if (!this.active || DreamUiStyle.isReadOnlyLocked()) {
+			this.userDragging = false;
+			return;
+		}
+		this.userDragging = true;
 		double prev = this.value;
 		super.onClick(event, doubleClick);
 		if (this.value != prev) {
@@ -94,12 +110,17 @@ public class DreamSliderWidget extends AbstractSliderButton {
 		super.onRelease(event);
 		if (this.dirtySincePress) {
 			this.dirtySincePress = false;
-			this.onCommit.run();
+			if (this.active && !DreamUiStyle.isReadOnlyLocked()) {
+				this.onCommit.run();
+			}
 		}
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		if (!this.active || DreamUiStyle.isReadOnlyLocked()) {
+			return false;
+		}
 		double prev = this.value;
 		boolean handled = super.keyPressed(event);
 		if (handled && this.value != prev) {

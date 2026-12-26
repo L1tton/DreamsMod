@@ -5,6 +5,10 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 public record InfDistanceValue(boolean infinite, double value) {
+	public InfDistanceValue {
+		value = Double.isFinite(value) ? value : 0.0;
+	}
+
 	public boolean equalsApprox(InfDistanceValue other) {
 		if (other == null) {
 			return false;

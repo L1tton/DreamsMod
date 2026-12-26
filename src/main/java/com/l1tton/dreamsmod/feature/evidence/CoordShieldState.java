@@ -1,5 +1,6 @@
 package com.l1tton.dreamsmod.feature.evidence;
 
+import com.l1tton.dreamsmod.state.TargetPlayerManager;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.security.SecureRandom;
 import net.minecraft.world.level.block.Blocks;
@@ -27,6 +28,15 @@ public final class CoordShieldState {
 
 	public static boolean isActive() {
 		return active;
+	}
+
+	/**
+	 * Common-safe gate for strictly visual coordinate anti-cracking hooks
+	 * ({@code BlockStateBase.getSeed}, {@code Biome.getGrassColor}):
+	 * never executes on the dedicated or integrated server thread.
+	 */
+	public static boolean isActiveForClientRender() {
+		return active && !TargetPlayerManager.isServerThread();
 	}
 
 	public static boolean shouldSkipCollisionBlocks() {
@@ -64,15 +74,20 @@ public final class CoordShieldState {
 
 	/**
 	 * Determines whether {@code BlockStateBase.getOffset(BlockPos)} should return {@code Vec3.ZERO}.
-	 * In solo singleplayer all 39 offset blocks are zeroed; in published LAN / multiplayer worlds
-	 * the 3 collision-bearing blocks ({@code bamboo}, {@code pointed_dripstone}, {@code sulfur_spike})
-	 * are skipped to avoid cross-client collision desync / {@code moved wrongly!} rubberbanding.
+	 * In solo unpublished singleplayer all 39 offset blocks are zeroed on both threads to keep the
+	 * host's collision shapes aligned; the instant a world is published to LAN (0-tick) or in
+	 * multiplayer, the integrated server thread immediately returns vanilla offsets for ALL blocks
+	 * so non-target hunters are never polluted, while the target's client skips the 3 collision blocks.
 	 */
 	public static boolean shouldSuppressOffset(BlockState state) {
 		if (!active) {
 			return false;
 		}
-		if (skipCollisionBlocks && isCollisionOffsetBlock(state)) {
+		boolean publishedOrMultiplayer = skipCollisionBlocks || TargetPlayerManager.isCurrentServerPublished();
+		if (TargetPlayerManager.isServerThread()) {
+			return !publishedOrMultiplayer;
+		}
+		if (publishedOrMultiplayer && isCollisionOffsetBlock(state)) {
 			return false;
 		}
 		return true;

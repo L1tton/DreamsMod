@@ -1,5 +1,6 @@
 package com.l1tton.dreamsmod.client.gui.widget;
 
+import com.l1tton.dreamsmod.client.gui.DreamUiStyle;
 import com.l1tton.dreamsmod.config.OptionSpec;
 import com.l1tton.dreamsmod.config.PlayerDreamsConfig;
 import java.util.List;
@@ -44,6 +45,9 @@ public class DreamSliderEditRow extends DreamOptionRowBase {
 		this.onCommitChange = onCommitChange;
 
 		this.resetBtn = new DreamStoneButton(0, 0, RESET_WIDTH, CONTROL_HEIGHT, "重置", () -> {
+			if (DreamUiStyle.isReadOnlyLocked() || this.locked || this.depOff) {
+				return;
+			}
 			this.editing = false;
 			this.setFocused(null);
 			config.resetOption(spec.id());
@@ -55,7 +59,11 @@ public class DreamSliderEditRow extends DreamOptionRowBase {
 			valueToRatio(config.getDouble(spec.id())),
 			ratio -> spec.formatNumber(config.getDouble(spec.id())),
 			this::onSliderPreview,
-			() -> this.onCommitChange.accept(spec.triggersVisualRefresh())
+			() -> {
+				if (!DreamUiStyle.isReadOnlyLocked() && !this.locked && !this.depOff) {
+					this.onCommitChange.accept(spec.triggersVisualRefresh());
+				}
+			}
 		);
 
 		this.editBtn = new DreamStoneButton(0, 0, EDIT_BTN_WIDTH, CONTROL_HEIGHT, "✎", this::enterEditMode).withTakeFocus(false);
@@ -84,6 +92,9 @@ public class DreamSliderEditRow extends DreamOptionRowBase {
 	}
 
 	private void onSliderPreview(double ratio) {
+		if (DreamUiStyle.isReadOnlyLocked() || this.locked || this.depOff) {
+			return;
+		}
 		double v = this.spec.snapSlider(ratioToValue(ratio));
 		this.config.setDouble(this.spec.id(), v);
 		this.slider.setDreamHighlighted(this.config.isDreamMatch(this.spec));
@@ -92,7 +103,7 @@ public class DreamSliderEditRow extends DreamOptionRowBase {
 	}
 
 	private void enterEditMode() {
-		if (this.locked || this.depOff) {
+		if (DreamUiStyle.isReadOnlyLocked() || this.locked || this.depOff) {
 			return;
 		}
 		this.editing = true;
@@ -105,6 +116,11 @@ public class DreamSliderEditRow extends DreamOptionRowBase {
 
 	private void commitInlineEdit() {
 		if (!this.editing) {
+			return;
+		}
+		if (DreamUiStyle.isReadOnlyLocked() || this.locked || this.depOff) {
+			this.editing = false;
+			this.setFocused(null);
 			return;
 		}
 		String raw = this.editBox.getValue().trim();
@@ -137,11 +153,22 @@ public class DreamSliderEditRow extends DreamOptionRowBase {
 
 	@Override
 	public void flushPending() {
+		if (DreamUiStyle.isReadOnlyLocked() || this.locked) {
+			this.discardPending();
+			return;
+		}
 		if (this.editing) {
 			commitInlineEdit();
 		} else {
 			this.slider.flushPendingCommit();
 		}
+	}
+
+	@Override
+	public void discardPending() {
+		this.editing = false;
+		this.setFocused(null);
+		this.slider.discardPendingCommit();
 	}
 
 	@Override

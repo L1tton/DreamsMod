@@ -27,6 +27,9 @@ public abstract class DreamOptionRowBase extends ContainerObjectSelectionList.En
 	public void flushPending() {
 	}
 
+	public void discardPending() {
+	}
+
 	public boolean isEditingInline() {
 		return false;
 	}

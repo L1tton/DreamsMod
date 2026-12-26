@@ -69,7 +69,6 @@ public final class DreamsModCommand {
 				addedNames.add(player.getGameProfile().name());
 			}
 		}
-		TargetPlayerManager.broadcastAuthStateAll(server);
 		if (addedNames.isEmpty()) {
 			source.sendSuccess(
 				() -> Component.literal("[DreamsMod] 所选玩家均已在目标名单中。").withStyle(ChatFormatting.YELLOW),
@@ -93,7 +92,6 @@ public final class DreamsModCommand {
 				removedNames.add(player.getGameProfile().name());
 			}
 		}
-		TargetPlayerManager.broadcastAuthStateAll(server);
 		if (removedNames.isEmpty()) {
 			source.sendSuccess(
 				() -> Component.literal("[DreamsMod] 所选玩家均不在目标名单中。").withStyle(ChatFormatting.YELLOW),
@@ -139,7 +137,6 @@ public final class DreamsModCommand {
 	private static int clearTargets(CommandSourceStack source) {
 		MinecraftServer server = source.getServer();
 		List<UUID> removed = TargetPlayerManager.clearTargets(server);
-		TargetPlayerManager.broadcastAuthStateAll(server);
 		source.sendSuccess(
 			() -> Component.literal("[DreamsMod] 已清空目标玩家名单（移除 " + removed.size() + " 人，全员恢复原版）。").withStyle(ChatFormatting.GOLD),
 			true

@@ -66,6 +66,11 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 	}
 
 	@Override
+	public boolean isCapturingKey() {
+		return this.selectedKey != null;
+	}
+
+	@Override
 	protected void init() {
 		this.restoreCaptureIfNeeded();
 		this.shortcutButtons.clear();
@@ -149,6 +154,10 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 			20,
 			Component.empty(),
 			() -> {
+				if (DreamUiStyle.isReadOnlyLocked()) {
+					this.refreshGeneralWidget();
+					return;
+				}
 				DreamShortcutActions.toggleModEnabled(this.minecraft);
 				this.refreshGeneralWidget();
 			}
@@ -234,9 +243,11 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 		if (this.masterToggleBtn == null) {
 			return;
 		}
+		boolean locked = DreamUiStyle.isReadOnlyLocked();
 		boolean enabled = ClientConfigBridge.isModEnabled();
-		this.masterToggleBtn.setMessage(Component.literal(enabled ? "已启用" : "已关闭"));
-		this.masterToggleBtn.setTheme(enabled ? DreamStoneButton.Theme.DREAM : DreamStoneButton.Theme.NORMAL);
+		this.masterToggleBtn.active = !locked;
+		this.masterToggleBtn.setMessage(Component.literal(locked ? "未授权 (已锁定)" : (enabled ? "已启用" : "已关闭")));
+		this.masterToggleBtn.setTheme(!locked && enabled ? DreamStoneButton.Theme.DREAM : DreamStoneButton.Theme.NORMAL);
 	}
 
 	private boolean hasConflict(KeyMapping mapping) {
@@ -399,15 +410,18 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 			true
 		);
 
+		boolean locked = DreamUiStyle.isReadOnlyLocked();
 		boolean enabled = ClientConfigBridge.isModEnabled();
 		boolean active = ClientConfigBridge.isFunctionalityEnabled();
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
-		String state = active ? "生效中" : (enabled ? "已启用（当前未授权，不生效）" : "已关闭");
+		String state = active
+			? "生效中"
+			: (locked ? "未授权（全部保持原版）" : "功能总开关已关闭（未生效）");
 		String[] infoLines = {
-			"总开关状态：" + (enabled ? "已启用" : "已关闭"),
+			"总开关状态：" + (locked ? "已锁定（仅 target 玩家可切换）" : (enabled ? "已启用" : "已关闭")),
 			"当前生效状态：" + state,
-			"已配置的参数修改：" + cfg.countModifiedGlobal() + " 项",
-			"已配置的战利品表覆盖：" + cfg.countModifiedLootTables() + " 张",
+			"已配置的参数修改：" + (locked ? "0 项生效（未授权）" : (cfg.countModifiedGlobal() + " 项")),
+			"已配置的战利品表覆盖：" + (locked ? "0 张生效（未授权）" : (cfg.countModifiedLootTables() + " 张")),
 			"关闭总开关时，以上参数与预设匹配状态全部保持不变。",
 			"再次启用后，DreamsMod 会继续使用关闭前的现有设置。"
 		};
@@ -419,9 +433,16 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 		graphics.outline(infoX, infoY, infoW, infoH, DreamUiStyle.DIVIDER_GREEN);
 		int lineY = infoY + 8;
 		for (int i = 0; i < infoLines.length; i++) {
-			int color = i == infoLines.length - 2
-				? DreamUiStyle.TEXT_GOLD
-				: (i == 1 ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_WHITE);
+			int color;
+			if (i == 0) {
+				color = locked ? DreamUiStyle.TEXT_GOLD : (enabled ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GOLD);
+			} else if (i == 1) {
+				color = active ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GOLD;
+			} else if (i == infoLines.length - 2) {
+				color = DreamUiStyle.TEXT_GOLD;
+			} else {
+				color = DreamUiStyle.TEXT_WHITE;
+			}
 			graphics.text(
 				this.font,
 				DreamUiStyle.trimToWidth(this.font, infoLines[i], infoW - 16),

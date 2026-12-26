@@ -319,7 +319,7 @@ public final class ItemEnchantPickerOverlay {
 
 	private void confirmInjection() {
 		this.setFocusedWidget(null);
-		if (this.selectedItem == null) {
+		if (DreamUiStyle.isReadOnlyLocked() || this.selectedItem == null) {
 			this.onCancel.run();
 			return;
 		}

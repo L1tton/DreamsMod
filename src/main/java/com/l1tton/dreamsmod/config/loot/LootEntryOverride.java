@@ -10,11 +10,14 @@ public record LootEntryOverride(
 	int minCount,
 	int maxCount
 ) {
+	public static final int MAX_WEIGHT = 100_000;
+	public static final int MAX_COUNT = 64;
+
 	public LootEntryOverride {
-		weight = Math.max(0, weight);
-		prob = Math.max(0.0F, Math.min(100.0F, prob));
-		minCount = Math.max(0, minCount);
-		maxCount = Math.max(minCount, maxCount);
+		weight = Math.clamp(weight, 0, MAX_WEIGHT);
+		prob = Float.isFinite(prob) ? Math.clamp(prob, 0.0F, 100.0F) : 0.0F;
+		minCount = Math.clamp(minCount, 0, MAX_COUNT);
+		maxCount = Math.clamp(maxCount, minCount, MAX_COUNT);
 	}
 
 	public static LootEntryOverride ofWeight(int weight, int minCount, int maxCount) {

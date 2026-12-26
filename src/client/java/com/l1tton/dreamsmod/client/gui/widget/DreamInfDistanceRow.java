@@ -1,5 +1,6 @@
 package com.l1tton.dreamsmod.client.gui.widget;
 
+import com.l1tton.dreamsmod.client.gui.DreamUiStyle;
 import com.l1tton.dreamsmod.config.InfDistanceValue;
 import com.l1tton.dreamsmod.config.OptionSpec;
 import com.l1tton.dreamsmod.config.PlayerDreamsConfig;
@@ -47,6 +48,9 @@ public class DreamInfDistanceRow extends DreamOptionRowBase {
 		this.onCommitChange = onCommitChange;
 
 		this.resetBtn = new DreamStoneButton(0, 0, RESET_WIDTH, CONTROL_HEIGHT, "重置", () -> {
+			if (DreamUiStyle.isReadOnlyLocked() || this.locked || this.depOff) {
+				return;
+			}
 			this.editing = false;
 			this.setFocused(null);
 			config.resetOption(spec.id());
@@ -54,6 +58,9 @@ public class DreamInfDistanceRow extends DreamOptionRowBase {
 		});
 
 		this.infBtn = new DreamStoneButton(0, 0, INF_BTN_WIDTH, CONTROL_HEIGHT, Component.empty(), () -> {
+			if (DreamUiStyle.isReadOnlyLocked() || this.locked || this.depOff) {
+				return;
+			}
 			InfDistanceValue cur = config.getInfDistance(spec.id());
 			this.editing = false;
 			this.setFocused(null);
@@ -69,13 +76,23 @@ public class DreamInfDistanceRow extends DreamOptionRowBase {
 				return cur.infinite() ? "无视距离" : "+" + spec.formatNumber(cur.value());
 			},
 			ratio -> {
+				if (DreamUiStyle.isReadOnlyLocked() || this.locked || this.depOff) {
+					return;
+				}
 				InfDistanceValue cur = config.getInfDistance(spec.id());
+				if (cur.infinite()) {
+					return;
+				}
 				double v = spec.snapSlider(ratioToValue(ratio));
 				config.setInfDistance(spec.id(), cur.withValue(v));
 				this.resetBtn.active = !this.locked && !this.depOff && !config.isVanilla(spec);
 				this.onPreviewRefresh.run();
 			},
-			() -> this.onCommitChange.accept(spec.triggersVisualRefresh())
+			() -> {
+				if (!DreamUiStyle.isReadOnlyLocked() && !this.locked && !this.depOff) {
+					this.onCommitChange.accept(spec.triggersVisualRefresh());
+				}
+			}
 		);
 
 		this.editBtn = new DreamStoneButton(0, 0, EDIT_BTN_WIDTH, CONTROL_HEIGHT, "✎", this::enterEditMode).withTakeFocus(false);
@@ -105,7 +122,7 @@ public class DreamInfDistanceRow extends DreamOptionRowBase {
 
 	private void enterEditMode() {
 		InfDistanceValue cur = this.config.getInfDistance(this.spec.id());
-		if (this.locked || this.depOff || cur.infinite()) {
+		if (DreamUiStyle.isReadOnlyLocked() || this.locked || this.depOff || cur.infinite()) {
 			return;
 		}
 		this.editing = true;
@@ -117,6 +134,11 @@ public class DreamInfDistanceRow extends DreamOptionRowBase {
 
 	private void commitInlineEdit() {
 		if (!this.editing) {
+			return;
+		}
+		if (DreamUiStyle.isReadOnlyLocked() || this.locked || this.depOff) {
+			this.editing = false;
+			this.setFocused(null);
 			return;
 		}
 		String raw = this.editBox.getValue().trim();
@@ -150,11 +172,22 @@ public class DreamInfDistanceRow extends DreamOptionRowBase {
 
 	@Override
 	public void flushPending() {
+		if (DreamUiStyle.isReadOnlyLocked() || this.locked) {
+			this.discardPending();
+			return;
+		}
 		if (this.editing) {
 			commitInlineEdit();
 		} else {
 			this.slider.flushPendingCommit();
 		}
+	}
+
+	@Override
+	public void discardPending() {
+		this.editing = false;
+		this.setFocused(null);
+		this.slider.discardPendingCommit();
 	}
 
 	@Override

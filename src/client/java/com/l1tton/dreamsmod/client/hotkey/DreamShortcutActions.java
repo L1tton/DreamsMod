@@ -1,5 +1,6 @@
 package com.l1tton.dreamsmod.client.hotkey;
 
+import com.l1tton.dreamsmod.client.network.DreamsModClientNetworking;
 import com.l1tton.dreamsmod.config.ClientConfigBridge;
 import com.l1tton.dreamsmod.config.OptionRegistry;
 import com.l1tton.dreamsmod.config.OptionSpec;
@@ -66,20 +67,39 @@ public final class DreamShortcutActions {
 	}
 
 	public static void toggleModEnabled(Minecraft client) {
+		if (!requireEditable(client)) {
+			return;
+		}
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
 		boolean enabled = !cfg.isEnabled();
 		cfg.setEnabled(enabled);
 		ClientConfigBridge.saveAndSyncToServer();
 		sendStatus(client,
-			enabled ? "DreamsMod 功能：已启用" : "DreamsMod功能：已关闭",
+			enabled ? "DreamsMod 功能：已启用" : "DreamsMod 功能：已关闭",
 			enabled ? ChatFormatting.GREEN : ChatFormatting.GOLD);
 	}
 
+	/**
+	 * Verifies that the server has DreamsMod installed with an active bidirectional channel.
+	 * If not, closes any open DreamsMod UI and refuses wakeup with a clear red action-bar notice.
+	 */
+	public static boolean requireServerModReady(Minecraft client) {
+		if (DreamsModClientNetworking.isServerModReady(client)) {
+			return true;
+		}
+		DreamsModClientNetworking.closeAnyDreamsScreen(client);
+		sendStatus(client, "[DreamsMod] 当前服务端未安装 DreamsMod，客户端已拒绝唤醒", ChatFormatting.RED);
+		return false;
+	}
+
 	private static boolean requireEditable(Minecraft client) {
+		if (!requireServerModReady(client)) {
+			return false;
+		}
 		if (ClientConfigBridge.isClientAuthorized()) {
 			return true;
 		}
-		sendStatus(client, "当前为只读模式，无法切换 DreamsMod 参数", ChatFormatting.GOLD);
+		sendStatus(client, "[DreamsMod] 未获服务端 /dreamsmod target 授权，仅 Dream 目标玩家可用", ChatFormatting.GOLD);
 		return false;
 	}
 

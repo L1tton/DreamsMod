@@ -1,6 +1,7 @@
 package com.l1tton.dreamsmod.config.loot;
 
 import io.netty.buffer.ByteBuf;
+import io.netty.handler.codec.DecoderException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -16,19 +17,29 @@ public record BonusLootEntryDto(
 	int maxCount,
 	Map<Identifier, Integer> enchantments
 ) {
+	public static final int MAX_WEIGHT = 100_000;
+	public static final int MAX_COUNT = 64;
+	public static final int MAX_ENCHANT_LEVEL = 255;
+	private static final int MAX_WIRE_ENCHANTMENTS = 32;
+
 	public BonusLootEntryDto {
-		weight = Math.max(1, weight);
-		minCount = Math.max(1, minCount);
-		maxCount = Math.max(minCount, maxCount);
+		weight = Math.clamp(weight, 1, MAX_WEIGHT);
+		minCount = Math.clamp(minCount, 1, MAX_COUNT);
+		maxCount = Math.clamp(maxCount, minCount, MAX_COUNT);
 		if (enchantments == null || enchantments.isEmpty()) {
 			enchantments = Map.of();
 		} else {
 			TreeMap<Identifier, Integer> sorted = new TreeMap<>();
-			enchantments.forEach((k, v) -> {
-				if (k != null && v != null && v > 0) {
-					sorted.put(k, v);
+			for (Map.Entry<Identifier, Integer> entry : enchantments.entrySet()) {
+				if (sorted.size() >= MAX_WIRE_ENCHANTMENTS) {
+					break;
 				}
-			});
+				Identifier k = entry.getKey();
+				Integer v = entry.getValue();
+				if (k != null && v != null && v > 0) {
+					sorted.put(k, Math.min(v, MAX_ENCHANT_LEVEL));
+				}
+			}
 			enchantments = Collections.unmodifiableMap(new LinkedHashMap<>(sorted));
 		}
 	}
@@ -51,6 +62,9 @@ public record BonusLootEntryDto(
 			int minCount = ByteBufCodecs.VAR_INT.decode(buf);
 			int maxCount = ByteBufCodecs.VAR_INT.decode(buf);
 			int enchCount = ByteBufCodecs.VAR_INT.decode(buf);
+			if (enchCount < 0 || enchCount > MAX_WIRE_ENCHANTMENTS) {
+				throw new DecoderException("Invalid bonus loot enchantment count: " + enchCount);
+			}
 			Map<Identifier, Integer> enchants = new LinkedHashMap<>();
 			for (int i = 0; i < enchCount; i++) {
 				Identifier enchId = Identifier.STREAM_CODEC.decode(buf);

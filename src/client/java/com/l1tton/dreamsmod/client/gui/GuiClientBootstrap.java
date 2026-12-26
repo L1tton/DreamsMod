@@ -46,10 +46,13 @@ public final class GuiClientBootstrap {
 				if (client.level == null || client.player == null) {
 					continue;
 				}
+				if (!DreamShortcutActions.requireServerModReady(client)) {
+					continue;
+				}
 				if (client.gui.screen() == null) {
 					client.gui.setScreen(new DreamsHubScreen());
-				} else if (client.gui.screen() instanceof DreamsBaseScreen) {
-					client.gui.screen().onClose();
+				} else if (client.gui.screen() instanceof DreamsBaseScreen baseScreen && !baseScreen.isCapturingKey()) {
+					client.gui.setScreen(null);
 				}
 			}
 

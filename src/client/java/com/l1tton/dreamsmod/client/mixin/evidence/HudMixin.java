@@ -73,7 +73,7 @@ public abstract class HudMixin {
 		index = 0
 	)
 	private long dreamsmod$overrideHealthRandomSeed(long vanillaSeed) {
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return vanillaSeed;
 		}
 		String mode = HudClockState.activeMode();
@@ -112,7 +112,7 @@ public abstract class HudMixin {
 		Operation<Void> original
 	) {
 		int adjustedIndex = heartOffsetIndex;
-		if (heartOffsetIndex >= 0 && ClientConfigBridge.isClientAuthorized()) {
+		if (heartOffsetIndex >= 0 && ClientConfigBridge.isFunctionalityEnabled()) {
 			String mode = HudClockState.activeMode();
 			int waveMod = Math.max(1, Mth.ceil(maxHealth + 5.0F));
 			if (HudClockState.MODE_DISABLED.equals(mode)) {
@@ -149,7 +149,7 @@ public abstract class HudMixin {
 	)
 	private int dreamsmod$adjustAirBubbleTickParity(Hud instance, Operation<Integer> original) {
 		int vanillaTick = original.call(instance);
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return vanillaTick;
 		}
 		String mode = HudClockState.activeMode();
@@ -176,7 +176,7 @@ public abstract class HudMixin {
 
 	@Inject(method = "extractFood", at = @At("HEAD"), cancellable = true)
 	private void dreamsmod$extractFoodWithMode(GuiGraphicsExtractor graphics, Player player, int yLineBase, int xRight, CallbackInfo ci) {
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return;
 		}
 		String mode = HudClockState.activeMode();

@@ -121,18 +121,28 @@ public final class DreamUiStyle {
 
 	public static String getAuthBadgeText() {
 		ClientAuthState state = ClientConfigBridge.getAuthState();
+		boolean enabled = ClientConfigBridge.isModEnabled();
 		return switch (state) {
-			case SINGLEPLAYER -> "目标: 本地玩家 (已生效)";
+			case UNMODDED_SERVER -> "服务端未安装 DreamsMod (已禁用)";
+			case SINGLEPLAYER -> enabled ? "目标: 本地玩家 (已生效)" : "目标: 本地玩家 (总开关已关闭)";
 			case MULTIPLAYER_TARGET -> {
 				String name = ClientConfigBridge.getAuthDisplayName();
-				yield (name == null || name.isBlank()) ? "目标: 已授权玩家 (仅目标生效)" : "目标: " + name + " (仅目标生效)";
+				String suffix = enabled ? " (仅目标生效)" : " (总开关已关闭)";
+				yield (name == null || name.isBlank()) ? "目标: 已授权玩家" + suffix : "目标: " + name + suffix;
 			}
 			case MULTIPLAYER_READONLY -> "未列入 target 名单 (保持原版)";
 		};
 	}
 
 	public static int getAuthBadgeColor() {
-		return isReadOnlyLocked() ? TEXT_GOLD : TEXT_GREEN;
+		ClientAuthState state = ClientConfigBridge.getAuthState();
+		if (state == ClientAuthState.UNMODDED_SERVER) {
+			return TEXT_RED;
+		}
+		if (!state.canEdit() || !ClientConfigBridge.isModEnabled()) {
+			return TEXT_GOLD;
+		}
+		return TEXT_GREEN;
 	}
 
 	public static String getReadOnlyBannerText() {

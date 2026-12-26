@@ -87,6 +87,11 @@ public class DreamStoneButton extends AbstractButton {
 		this.rightBadgeText = badgeText;
 	}
 
+	public void setRightBadge(@Nullable String badgeText, int color) {
+		this.rightBadgeText = badgeText;
+		this.rightBadgeColor = color;
+	}
+
 	@Override
 	public void onPress(InputWithModifiers input) {
 		if (this.active && this.onPressAction != null) {

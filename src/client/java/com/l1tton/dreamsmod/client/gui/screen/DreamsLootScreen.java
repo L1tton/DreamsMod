@@ -429,6 +429,9 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 	}
 
 	private void updateEntryOverride(LootTableSummaryDto table, VanillaLootEntrySummary entry, int weight, float prob, int minCount, int maxCount, boolean commit) {
+		if (DreamUiStyle.isReadOnlyLocked()) {
+			return;
+		}
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
 		LootTableOverride existing = cfg.getLootOverride(table.tableId());
 		if (existing == null) {
@@ -557,7 +560,7 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 			if (mod == null) {
 				continue;
 			}
-			int count = cfg.countModifiedModule(mod.id());
+			int count = locked ? 0 : cfg.countModifiedModule(mod.id());
 			entry.getValue().setMessage(Component.literal(count > 0 ? mod.title() + " (" + count + ")" : mod.title()));
 		}
 
@@ -596,9 +599,26 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 
 	@Override
 	protected void flushPendingEdits() {
+		if (DreamUiStyle.isReadOnlyLocked()) {
+			this.discardPendingEdits();
+			return;
+		}
 		if (this.detailList != null) {
 			for (LootDetailRow row : this.detailList.getListEntries()) {
 				row.flushPending();
+			}
+		}
+	}
+
+	@Override
+	protected void discardPendingEdits() {
+		if (this.pickerOverlay != null) {
+			this.pickerOverlay.clearFocus();
+			this.pickerOverlay = null;
+		}
+		if (this.detailList != null) {
+			for (LootDetailRow row : this.detailList.getListEntries()) {
+				row.discardPending();
 			}
 		}
 	}
@@ -717,11 +737,14 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 
 		// Filtered table count beside category strip (only if room on right)
 		int totalCatalog = ClientConfigBridge.getLootCatalog().size();
-		String countTag = totalCatalog == 0 ? "等待同步..." : (this.filteredTables.size() + "/" + totalCatalog + " 张表");
+		String countTag = totalCatalog == 0
+			? (this.lockedLayout ? "未授权 (已屏蔽)" : "等待同步...")
+			: (this.filteredTables.size() + "/" + totalCatalog + " 张表");
 		int catY = this.lockedLayout ? 71 : 51;
 		int countTagX = this.panelLeft + this.panelWidth - this.font.width(countTag);
 		if (countTagX >= this.categoryRightEdge + 4) {
-			graphics.text(this.font, countTag, countTagX, catY + 4, DreamUiStyle.TEXT_GRAY, true);
+			graphics.text(this.font, countTag, countTagX, catY + 4,
+				this.lockedLayout && totalCatalog == 0 ? DreamUiStyle.TEXT_GOLD : DreamUiStyle.TEXT_GRAY, true);
 		}
 
 		// Right detail pane outer green-bordered container
@@ -745,8 +768,11 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 					this.rightPaneX + 26, this.workTop + 9, DreamUiStyle.TEXT_WHITE, true);
 			}
 		} else {
-			String emptyHdr = totalCatalog == 0 ? "等待服务端同步战利品表目录..." : "无匹配战利品表";
-			graphics.text(this.font, emptyHdr, this.rightPaneX + 8, this.workTop + 9, DreamUiStyle.TEXT_GRAY, true);
+			String emptyHdr = totalCatalog == 0
+				? (this.lockedLayout ? "未获 /dreamsmod target 授权，已屏蔽服务端战利品表目录" : "等待服务端同步战利品表目录...")
+				: "无匹配战利品表";
+			graphics.text(this.font, emptyHdr, this.rightPaneX + 8, this.workTop + 9,
+				this.lockedLayout && totalCatalog == 0 ? DreamUiStyle.TEXT_GOLD : DreamUiStyle.TEXT_GRAY, true);
 		}
 
 		// Footer bar backdrop
@@ -757,7 +783,18 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 		// Footer left: legend + modified table count
 		int legendY = this.height - 20;
 		int modCount = ClientConfigBridge.getConfig().countModifiedLootTables();
-		String modCountLabel = "已改 " + modCount + " 表";
+		String modCountLabel;
+		int modCountColor;
+		if (DreamUiStyle.isReadOnlyLocked()) {
+			modCountLabel = "未授权(0生效)";
+			modCountColor = DreamUiStyle.TEXT_GOLD;
+		} else if (!ClientConfigBridge.isModEnabled()) {
+			modCountLabel = "停用(" + modCount + "表)";
+			modCountColor = DreamUiStyle.TEXT_GOLD;
+		} else {
+			modCountLabel = "已改 " + modCount + " 表";
+			modCountColor = modCount > 0 ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GRAY;
+		}
 		int legendW = 88 + this.font.width(modCountLabel);
 		int lx = DreamUiStyle.footerLegendRightX(this.width) - legendW;
 		graphics.fill(lx, legendY - 1, lx + 2, legendY + 9, DreamUiStyle.STATUS_DREAM);
@@ -765,15 +802,17 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 		int lx2 = lx + 42;
 		graphics.fill(lx2, legendY - 1, lx2 + 2, legendY + 9, DreamUiStyle.STATUS_CUSTOM);
 		graphics.text(this.font, "自定义", lx2 + 5, legendY, DreamUiStyle.TEXT_GOLD, true);
-		graphics.text(this.font, modCountLabel, lx2 + 46, legendY,
-			modCount > 0 ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GRAY, true);
+		graphics.text(this.font, modCountLabel, lx2 + 46, legendY, modCountColor, true);
 
 		super.extractRenderState(graphics);
 
 		// Empty table list hint drawn on top of left list frame
 		if (this.filteredTables.isEmpty()) {
-			String msg = totalCatalog == 0 ? "等待同步..." : "无匹配战利品表";
-			graphics.centeredText(this.font, msg, this.panelLeft + this.leftPaneW / 2, this.workTop + this.workHeight / 2 - 4, DreamUiStyle.TEXT_GRAY);
+			String msg = totalCatalog == 0
+				? (this.lockedLayout ? "未授权，已屏蔽目录" : "等待同步...")
+				: "无匹配战利品表";
+			graphics.centeredText(this.font, msg, this.panelLeft + this.leftPaneW / 2, this.workTop + this.workHeight / 2 - 4,
+				this.lockedLayout && totalCatalog == 0 ? DreamUiStyle.TEXT_GOLD : DreamUiStyle.TEXT_GRAY);
 		}
 	}
 
@@ -880,6 +919,9 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 		}
 
 		public void flushPending() {
+		}
+
+		public void discardPending() {
 		}
 
 		public boolean cancelInlineEdit() {
@@ -990,7 +1032,11 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 				this.currentSliderRatio(),
 				ratio -> this.formatSliderLabel(),
 				ratio -> this.applySliderPreview(ratio),
-				() -> DreamUiStyle.commitConfigChange(false)
+				() -> {
+					if (!DreamUiStyle.isReadOnlyLocked() && !this.locked) {
+						DreamUiStyle.commitConfigChange(false);
+					}
+				}
 			);
 
 			this.editBtn = new DreamStoneButton(0, 0, EDIT_W, ROW_CTRL_H, "✎", this::enterExactEdit).withTakeFocus(false);
@@ -1018,6 +1064,9 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 			}
 
 			this.resetBtn = new DreamStoneButton(0, 0, RESET_W, ROW_CTRL_H, "重置", () -> {
+				if (DreamUiStyle.isReadOnlyLocked() || this.locked) {
+					return;
+				}
 				this.editingExact = false;
 				this.setFocused(null);
 				ClientConfigBridge.getConfig().resetLootEntry(table.tableId(), entry.entryKey());
@@ -1070,6 +1119,9 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 		}
 
 		private void applySliderPreview(double ratio) {
+			if (DreamUiStyle.isReadOnlyLocked() || this.locked) {
+				return;
+			}
 			if (this.entry.isProbMode()) {
 				float p = Math.round((float) (ratio * 1000.0)) / 10.0F;
 				DreamsLootScreen.this.updateEntryOverride(this.table, this.entry, this.entry.vanillaWeight(), p, this.currentMin(), this.currentMax(), false);
@@ -1080,7 +1132,7 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 		}
 
 		private void enterExactEdit() {
-			if (this.locked) {
+			if (DreamUiStyle.isReadOnlyLocked() || this.locked) {
 				return;
 			}
 			this.editingExact = true;
@@ -1095,6 +1147,11 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 
 		private void commitExactEdit() {
 			if (!this.editingExact) {
+				return;
+			}
+			if (DreamUiStyle.isReadOnlyLocked() || this.locked) {
+				this.editingExact = false;
+				this.setFocused(null);
 				return;
 			}
 			String raw = this.exactBox.getValue().trim();
@@ -1114,7 +1171,7 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 		}
 
 		private void commitCounts() {
-			if (this.locked || this.minBox == null || this.maxBox == null) {
+			if (DreamUiStyle.isReadOnlyLocked() || this.locked || this.minBox == null || this.maxBox == null) {
 				return;
 			}
 			int minC = this.currentMin();
@@ -1148,6 +1205,10 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 
 		@Override
 		public void flushPending() {
+			if (DreamUiStyle.isReadOnlyLocked() || this.locked) {
+				this.discardPending();
+				return;
+			}
 			if (this.editingExact) {
 				this.commitExactEdit();
 			} else {
@@ -1156,6 +1217,13 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 			if (this.minBox != null && (this.minBox.isFocused() || this.maxBox.isFocused())) {
 				this.commitCounts();
 			}
+		}
+
+		@Override
+		public void discardPending() {
+			this.editingExact = false;
+			this.setFocused(null);
+			this.slider.discardPendingCommit();
 		}
 
 		@Override

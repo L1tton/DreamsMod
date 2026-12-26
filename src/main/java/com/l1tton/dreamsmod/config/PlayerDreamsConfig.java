@@ -8,6 +8,7 @@ import com.l1tton.dreamsmod.config.loot.DreamLootPresets;
 import com.l1tton.dreamsmod.config.loot.LootEntryOverride;
 import com.l1tton.dreamsmod.config.loot.LootTableOverride;
 import io.netty.buffer.ByteBuf;
+import io.netty.handler.codec.DecoderException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -26,6 +27,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class PlayerDreamsConfig {
 	public static final PlayerDreamsConfig VANILLA_READONLY = new PlayerDreamsConfig(true);
+	private static final int MAX_WIRE_OPTIONS = 512;
+	private static final int MAX_WIRE_LOOT_TABLES = 4096;
 
 	private final boolean readOnly;
 	/**
@@ -33,7 +36,7 @@ public final class PlayerDreamsConfig {
 	 * presets, resets and modified counters never read or write it, so disabling
 	 * DreamsMod pauses all feature hooks without touching any stored parameter.
 	 */
-	private boolean enabled = true;
+	private volatile boolean enabled = true;
 	private final ConcurrentHashMap<String, Object> values = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Identifier, LootTableOverride> lootOverrides = new ConcurrentHashMap<>();
 
@@ -612,11 +615,17 @@ public final class PlayerDreamsConfig {
 			PlayerDreamsConfig cfg = new PlayerDreamsConfig();
 			cfg.setEnabled(ByteBufCodecs.BOOL.decode(buf));
 			int optCount = ByteBufCodecs.VAR_INT.decode(buf);
+			if (optCount < 0 || optCount > MAX_WIRE_OPTIONS) {
+				throw new DecoderException("Invalid DreamsMod option count: " + optCount);
+			}
 			ControlType[] types = ControlType.values();
 			for (int i = 0; i < optCount; i++) {
 				String id = ByteBufCodecs.STRING_UTF8.decode(buf);
 				int typeIdx = ByteBufCodecs.BYTE.decode(buf) & 0xFF;
-				ControlType wireType = typeIdx < types.length ? types[typeIdx] : ControlType.BOOL;
+				if (typeIdx >= types.length) {
+					throw new DecoderException("Invalid DreamsMod option wire type: " + typeIdx);
+				}
+				ControlType wireType = types[typeIdx];
 				Object decoded = switch (wireType) {
 					case BOOL -> ByteBufCodecs.BOOL.decode(buf);
 					case CYCLE -> ByteBufCodecs.STRING_UTF8.decode(buf);
@@ -629,6 +638,9 @@ public final class PlayerDreamsConfig {
 				}
 			}
 			int lootCount = ByteBufCodecs.VAR_INT.decode(buf);
+			if (lootCount < 0 || lootCount > MAX_WIRE_LOOT_TABLES) {
+				throw new DecoderException("Invalid DreamsMod loot override count: " + lootCount);
+			}
 			for (int i = 0; i < lootCount; i++) {
 				Identifier tableId = Identifier.STREAM_CODEC.decode(buf);
 				LootTableOverride ov = LootTableOverride.STREAM_CODEC.decode(buf);

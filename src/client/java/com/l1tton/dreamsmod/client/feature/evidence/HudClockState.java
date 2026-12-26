@@ -40,20 +40,20 @@ public final class HudClockState {
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 	// True-random mode decoupled seeds & phase salts (defeats Jolt Cracker + CRT phase deduction)
-	private static long trueRandomTickSeed = SECURE_RANDOM.nextLong();
-	private static int regenWaveTick = SECURE_RANDOM.nextInt(10000);
-	private static int foodPhaseSalt = SECURE_RANDOM.nextInt(100000);
-	private static int airPhaseSalt = SECURE_RANDOM.nextInt(2);
-	private static int lastSeenFoodLevel = -1;
+	private static volatile long trueRandomTickSeed = SECURE_RANDOM.nextLong();
+	private static volatile int regenWaveTick = SECURE_RANDOM.nextInt(10000);
+	private static volatile int foodPhaseSalt = SECURE_RANDOM.nextInt(100000);
+	private static volatile int airPhaseSalt = SECURE_RANDOM.nextInt(2);
+	private static volatile int lastSeenFoodLevel = -1;
 
 	// Deterministic future Hud.tickCount offset shared across all 4 status-bar clocks
-	private static long virtualHudTickOffset = 0L;
+	private static volatile long virtualHudTickOffset = 0L;
 	// Active ONLY on high-frequency (> 50%) overdrive hit ticks in Backward mode
-	private static boolean overdriveJitterThisTick = false;
+	private static volatile boolean overdriveJitterThisTick = false;
 	// Bounded zero-mean half-shank visual food glitch in {-1, 0, +1}
-	private static int visualFoodDelta = 0;
-	private static int nonBackwardFoodDeltaTicks = 0;
-	private static String lastObservedMode = MODE_NORMAL;
+	private static volatile int visualFoodDelta = 0;
+	private static volatile int nonBackwardFoodDeltaTicks = 0;
+	private static volatile String lastObservedMode = MODE_NORMAL;
 
 	private HudClockState() {
 	}
@@ -69,6 +69,13 @@ public final class HudClockState {
 		visualFoodDelta = 0;
 		nonBackwardFoodDeltaTicks = 0;
 		lastObservedMode = MODE_NORMAL;
+	}
+
+	public static void resetVirtualClocks() {
+		virtualHudTickOffset = 0L;
+		overdriveJitterThisTick = false;
+		visualFoodDelta = 0;
+		nonBackwardFoodDeltaTicks = 0;
 	}
 
 	public static String activeMode() {
@@ -150,9 +157,7 @@ public final class HudClockState {
 		}
 
 		if (!ClientConfigBridge.isFunctionalityEnabled()) {
-			overdriveJitterThisTick = false;
-			visualFoodDelta = 0;
-			nonBackwardFoodDeltaTicks = 0;
+			resetVirtualClocks();
 			return;
 		}
 

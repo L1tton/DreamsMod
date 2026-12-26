@@ -193,10 +193,16 @@ public class DreamsHubScreen extends DreamsBaseScreen {
 	private void refreshButtonStates() {
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
 		boolean locked = DreamUiStyle.isReadOnlyLocked();
+		boolean modEnabled = ClientConfigBridge.isModEnabled();
+		int badgeColor = modEnabled ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GRAY;
 
 		for (Map.Entry<String, DreamStoneButton> entry : this.moduleButtons.entrySet()) {
-			int count = cfg.countModifiedModule(entry.getKey());
-			entry.getValue().setRightBadge(count > 0 ? "[" + count + "]" : null);
+			if (locked) {
+				entry.getValue().setRightBadge(null);
+			} else {
+				int count = cfg.countModifiedModule(entry.getKey());
+				entry.getValue().setRightBadge(count > 0 ? "[" + count + "]" : null, badgeColor);
+			}
 		}
 
 		this.paramsDreamBtn.active = !locked;
@@ -250,12 +256,28 @@ public class DreamsHubScreen extends DreamsBaseScreen {
 		graphics.fill(0, footerBarY, this.width, this.height, DreamUiStyle.HEADER_BG);
 		graphics.fill(0, footerBarY, this.width, footerBarY + 1, DreamUiStyle.DIVIDER_GREEN);
 
-		// Footer left: global active modification counter
+		// Footer left: global active modification / authorization status counter
 		int totalModified = ClientConfigBridge.getConfig().countModifiedGlobal();
-		String countLabel = "当前激活修改: " + totalModified + " 项";
-		int countX = DreamUiStyle.footerLegendRightX(this.width) - this.font.width(countLabel);
-		graphics.text(this.font, countLabel, countX, this.height - 22,
-			totalModified > 0 ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GRAY, true);
+		int legendRightX = DreamUiStyle.footerLegendRightX(this.width);
+		int availLegendW = Math.max(40, legendRightX - 4);
+		String countLabel;
+		int countColor;
+		if (DreamUiStyle.isReadOnlyLocked()) {
+			String full = "当前未授权: 0 项生效 (保持原版)";
+			countLabel = this.font.width(full) <= availLegendW ? full : "未授权: 0 项生效";
+			countColor = DreamUiStyle.TEXT_GOLD;
+		} else if (!ClientConfigBridge.isModEnabled()) {
+			String full = "功能总开关已关闭 (已存 " + totalModified + " 项，未生效)";
+			String compact = "总开关已关闭 (" + totalModified + " 项未生效)";
+			countLabel = this.font.width(full) <= availLegendW ? full : compact;
+			countColor = DreamUiStyle.TEXT_GOLD;
+		} else {
+			countLabel = "当前激活修改: " + totalModified + " 项";
+			countColor = totalModified > 0 ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GRAY;
+		}
+		countLabel = DreamUiStyle.trimToWidth(this.font, countLabel, availLegendW);
+		int countX = legendRightX - this.font.width(countLabel);
+		graphics.text(this.font, countLabel, countX, this.height - 22, countColor, true);
 
 		super.extractRenderState(graphics);
 	}

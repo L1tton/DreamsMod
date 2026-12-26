@@ -80,7 +80,7 @@ public final class CloseAnomalyTracker {
 		if (!(player instanceof ContainerCloseTrackerDuck duck)) {
 			return;
 		}
-		if (menu == player.inventoryMenu || !TargetPlayerManager.isTarget(player)) {
+		if (menu == player.inventoryMenu || !TargetPlayerManager.isEffectiveTarget(player)) {
 			duck.dreamsmod$setCloseSession(null);
 			return;
 		}
