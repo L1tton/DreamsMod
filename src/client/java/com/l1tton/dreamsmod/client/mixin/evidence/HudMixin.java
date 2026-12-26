@@ -64,7 +64,7 @@ public abstract class HudMixin {
 
 	@Inject(method = "tick()V", at = @At("TAIL"))
 	private void dreamsmod$onHudTick(CallbackInfo ci) {
-		HudClockState.onHudTick(this.minecraft.player);
+		HudClockState.onHudTick(this.minecraft.player, this.tickCount);
 	}
 
 	@ModifyArg(
@@ -180,11 +180,14 @@ public abstract class HudMixin {
 			return;
 		}
 		String mode = HudClockState.activeMode();
-		boolean forceJitter = HudClockState.isForceJitterThisTick();
+		boolean overdriveHit = HudClockState.isOverdriveJitterThisTick();
 		long virtualOffset = HudClockState.getVirtualHudTickOffset();
 
-		// Fast path: untouched vanilla in Normal mode when no virtual jump has ever happened
-		if (HudClockState.MODE_NORMAL.equals(mode) && !forceJitter && virtualOffset == 0L) {
+		// Fast path: untouched vanilla in Normal mode when no virtual jump or visual food delta is active
+		if (HudClockState.MODE_NORMAL.equals(mode)
+			&& !overdriveHit
+			&& virtualOffset == 0L
+			&& HudClockState.getVisualFoodDelta() == 0) {
 			return;
 		}
 
@@ -194,21 +197,17 @@ public abstract class HudMixin {
 		int period = displayFood * 3 + 1;
 
 		boolean shouldJitter;
-		RandomSource jitterRng = this.healthExtractionRandom;
-
 		if (HudClockState.MODE_DISABLED.equals(mode)) {
 			shouldJitter = false;
-		} else if (forceJitter) {
-			// Backward / close-anomaly forced jump (applies across Normal, True-Random, and Backward modes):
-			// seed isolated RNG ONCE outside the 10-shank loop so high-refresh frames stay identical.
-			shouldJitter = true;
-			jitterRng = HudClockState.foodJitterRandom();
-			long virtualTick = (long) HudClockState.getVirtualJitterIndex() * (long) period;
-			jitterRng.setSeed(virtualTick * 312871L);
 		} else if (HudClockState.MODE_TRUE_RANDOM.equals(mode)) {
 			shouldJitter = foodData.getSaturationLevel() <= 0.0F
 				&& Math.floorMod((long) this.tickCount + HudClockState.getFoodPhaseSalt(), (long) period) == 0L;
+		} else if (overdriveHit && HudClockState.MODE_BACKWARD.equals(mode)) {
+			// High-frequency (> 50%) overdrive: virtualHudTickOffset was aligned onto a future divisible tick,
+			// so healthExtractionRandom already holds that exact future effectiveTick * 312871L deterministic pattern.
+			shouldJitter = true;
 		} else {
+			// Authentic vanilla deterministic modulo rule driven by jumped effectiveTick = tickCount + virtualOffset
 			long effectiveTick = (long) this.tickCount + virtualOffset;
 			shouldJitter = foodData.getSaturationLevel() <= 0.0F
 				&& Math.floorMod(effectiveTick, (long) period) == 0L;
@@ -222,7 +221,7 @@ public abstract class HudMixin {
 		for (int i = 0; i < 10; i++) {
 			int yo = yLineBase;
 			if (shouldJitter) {
-				yo += jitterRng.nextInt(3) - 1;
+				yo += this.healthExtractionRandom.nextInt(3) - 1;
 			}
 			int xo = xRight - i * 8 - 9;
 			graphics.blitSprite(GuiPipeline.TEXTURED, empty, xo, yo, 9, 9);
