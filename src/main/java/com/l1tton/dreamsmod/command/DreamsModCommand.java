@@ -9,17 +9,17 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 
 /**
  * Registers {@code /dreamsmod target add|remove|list|clear <players>}.
- * Requires OP (Gamemaster permission level) or integrated singleplayer host ownership.
+ * Uses MC 26.4 {@link Commands#hasPermission} ({@code PermissionProviderCheck}) required by {@code CommandBox}.
  */
 public final class DreamsModCommand {
 	private DreamsModCommand() {
@@ -32,7 +32,7 @@ public final class DreamsModCommand {
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
 			Commands.literal("dreamsmod")
-				.requires(DreamsModCommand::hasTargetAdminPermission)
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(
 					Commands.literal("target")
 						.then(
@@ -59,14 +59,6 @@ public final class DreamsModCommand {
 						)
 				)
 		);
-	}
-
-	private static boolean hasTargetAdminPermission(CommandSourceStack source) {
-		if (source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-			return true;
-		}
-		ServerPlayer player = source.getPlayer();
-		return player != null && source.getServer().isSingleplayerOwner(player.nameAndId());
 	}
 
 	private static int addTargets(CommandSourceStack source, Collection<ServerPlayer> players) {

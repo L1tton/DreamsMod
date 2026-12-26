@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Rabbit.class)
 public abstract class RabbitMixin {
 	@WrapOperation(
-		method = "getBreedOffspring",
+		method = "getBreedOffspring(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/AgeableMob;)Lnet/minecraft/world/entity/animal/rabbit/Rabbit;",
 		at = @At(
 			value = "INVOKE",
 			target = "Lnet/minecraft/util/RandomSource;nextInt(I)I"
