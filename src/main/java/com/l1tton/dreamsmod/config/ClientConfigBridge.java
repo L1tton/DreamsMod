@@ -37,6 +37,20 @@ public final class ClientConfigBridge {
 		return authState.isAuthorized();
 	}
 
+	/**
+	 * Whether DreamsMod features are actually allowed to take effect right now.
+	 * Distinct from {@link #isModEnabled()}: an authorized target may have the
+	 * master switch turned off, while a hunter can never activate features.
+	 */
+	public static boolean isFunctionalityEnabled() {
+		return isClientAuthorized() && CLIENT_CONFIG.isEnabled();
+	}
+
+	/** Raw master-switch state; safe to read even when the local player is read-only. */
+	public static boolean isModEnabled() {
+		return CLIENT_CONFIG.isEnabled();
+	}
+
 	public static String getAuthDisplayName() {
 		return authDisplayName;
 	}

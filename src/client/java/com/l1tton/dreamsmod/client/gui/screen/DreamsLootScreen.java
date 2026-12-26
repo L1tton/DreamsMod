@@ -205,13 +205,17 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 			this.minecraft, this.rightPaneX + 2, this.detailListTop, this.rightPaneW - 4, this.detailListHeight, 24
 		).withDrawFrame(false));
 
-		// Footer buttons: Module [Emerald Dream 的设置], [恢复默认], [完成]
-		int doneW = 54;
-		int resetW = 62;
-		int dreamW = 104;
+		// Footer buttons: module [Dream 的设置] beside the right-aligned legend + right-aligned actions.
+		// Shared window-only anchors keep the legend edge and button fixed across every column.
+		int gap = DreamUiStyle.FOOTER_ACTION_GAP;
+		int doneW = DreamUiStyle.FOOTER_DONE_WIDTH;
+		int resetW = DreamUiStyle.FOOTER_RESET_WIDTH;
+		int settingsW = DreamUiStyle.FOOTER_SETTINGS_WIDTH;
+		int dreamW = DreamUiStyle.FOOTER_DREAM_BUTTON_WIDTH;
 		int doneX = this.panelLeft + this.panelWidth - doneW;
-		int resetX = doneX - 4 - resetW;
-		int dreamX = resetX - 4 - dreamW;
+		int settingsX = doneX - gap - settingsW;
+		int resetX = settingsX - gap - resetW;
+		int dreamX = DreamUiStyle.footerDreamButtonX(this.width);
 
 		this.moduleDreamBtn = this.addRenderableWidget(
 			new DreamStoneButton(dreamX, footerTop, dreamW, 20, "Dream 的设置", () -> {
@@ -238,6 +242,9 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 				this.rebuildDetailList(false);
 				this.refreshHeaderAndFooterStates();
 			})
+		);
+		this.addRenderableWidget(
+			new DreamStoneButton(settingsX, footerTop, settingsW, 20, "设置", this::openSettings)
 		);
 		this.addRenderableWidget(new DreamStoneButton(doneX, footerTop, doneW, 20, "完成", this::returnToHub));
 
@@ -582,6 +589,11 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 		this.minecraft.gui.setScreen(new DreamsHubScreen());
 	}
 
+	private void openSettings() {
+		this.flushPendingEdits();
+		this.minecraft.gui.setScreen(new DreamsSettingsScreen(DreamsLootScreen::new));
+	}
+
 	@Override
 	protected void flushPendingEdits() {
 		if (this.detailList != null) {
@@ -744,14 +756,16 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 
 		// Footer left: legend + modified table count
 		int legendY = this.height - 20;
-		int lx = this.panelLeft;
+		int modCount = ClientConfigBridge.getConfig().countModifiedLootTables();
+		String modCountLabel = "已改 " + modCount + " 表";
+		int legendW = 88 + this.font.width(modCountLabel);
+		int lx = DreamUiStyle.footerLegendRightX(this.width) - legendW;
 		graphics.fill(lx, legendY - 1, lx + 2, legendY + 9, DreamUiStyle.STATUS_DREAM);
 		graphics.text(this.font, "Dream", lx + 5, legendY, DreamUiStyle.TEXT_GREEN, true);
 		int lx2 = lx + 42;
 		graphics.fill(lx2, legendY - 1, lx2 + 2, legendY + 9, DreamUiStyle.STATUS_CUSTOM);
 		graphics.text(this.font, "自定义", lx2 + 5, legendY, DreamUiStyle.TEXT_GOLD, true);
-		int modCount = ClientConfigBridge.getConfig().countModifiedLootTables();
-		graphics.text(this.font, "已改 " + modCount + " 表", lx2 + 46, legendY,
+		graphics.text(this.font, modCountLabel, lx2 + 46, legendY,
 			modCount > 0 ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GRAY, true);
 
 		super.extractRenderState(graphics);

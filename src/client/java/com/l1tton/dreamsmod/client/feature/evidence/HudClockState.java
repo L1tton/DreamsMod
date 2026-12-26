@@ -72,7 +72,7 @@ public final class HudClockState {
 	}
 
 	public static String activeMode() {
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return MODE_NORMAL;
 		}
 		return ClientConfigBridge.getConfig().getCycle("hud_mode");
@@ -107,22 +107,22 @@ public final class HudClockState {
 	}
 
 	public static long getVirtualHudTickOffset() {
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return 0L;
 		}
 		return virtualHudTickOffset;
 	}
 
 	public static boolean isOverdriveJitterThisTick() {
-		return ClientConfigBridge.isClientAuthorized() && overdriveJitterThisTick;
+		return ClientConfigBridge.isFunctionalityEnabled() && overdriveJitterThisTick;
 	}
 
 	public static int getVisualFoodDelta() {
-		return ClientConfigBridge.isClientAuthorized() ? visualFoodDelta : 0;
+		return ClientConfigBridge.isFunctionalityEnabled() ? visualFoodDelta : 0;
 	}
 
 	public static int getDisplayFood(int realFood) {
-		if (!ClientConfigBridge.isClientAuthorized() || isDisabled()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled() || isDisabled()) {
 			return realFood;
 		}
 		return Math.clamp(realFood + visualFoodDelta, 0, 20);
@@ -149,7 +149,7 @@ public final class HudClockState {
 			}
 		}
 
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			overdriveJitterThisTick = false;
 			visualFoodDelta = 0;
 			nonBackwardFoodDeltaTicks = 0;
@@ -224,7 +224,7 @@ public final class HudClockState {
 	 * Never forces an unnatural frame-0 hard-jolt at full saturation; shifts the future clock phase instead.
 	 */
 	public static void triggerExternalJump() {
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return;
 		}
 		String mode = activeMode();

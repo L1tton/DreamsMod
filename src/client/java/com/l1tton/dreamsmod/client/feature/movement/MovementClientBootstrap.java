@@ -14,10 +14,11 @@ public final class MovementClientBootstrap {
 
 	public static void initClient() {
 		ClientConfigBridge.addClientChangeListener(() -> {
-			if (!ClientConfigBridge.isClientAuthorized() || !ClientConfigBridge.getConfig().getBool("aim_on")) {
+			boolean active = ClientConfigBridge.isFunctionalityEnabled();
+			if (!active || !ClientConfigBridge.getConfig().getBool("aim_on")) {
 				AimAssistController.reset();
 			}
-			if (!ClientConfigBridge.isClientAuthorized()
+			if (!active
 				|| "关闭".equals(ClientConfigBridge.getConfig().getCycle("auto_atk"))) {
 				AutoAttackController.reset();
 			}

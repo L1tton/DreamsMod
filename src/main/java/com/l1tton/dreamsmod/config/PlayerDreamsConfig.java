@@ -28,6 +28,12 @@ public final class PlayerDreamsConfig {
 	public static final PlayerDreamsConfig VANILLA_READONLY = new PlayerDreamsConfig(true);
 
 	private final boolean readOnly;
+	/**
+	 * Master functionality switch. This is deliberately NOT an {@link OptionSpec}:
+	 * presets, resets and modified counters never read or write it, so disabling
+	 * DreamsMod pauses all feature hooks without touching any stored parameter.
+	 */
+	private boolean enabled = true;
 	private final ConcurrentHashMap<String, Object> values = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Identifier, LootTableOverride> lootOverrides = new ConcurrentHashMap<>();
 
@@ -50,6 +56,7 @@ public final class PlayerDreamsConfig {
 
 	public PlayerDreamsConfig copy() {
 		PlayerDreamsConfig clone = new PlayerDreamsConfig();
+		clone.enabled = this.enabled;
 		clone.values.putAll(this.values);
 		clone.lootOverrides.putAll(this.lootOverrides);
 		return clone;
@@ -57,6 +64,7 @@ public final class PlayerDreamsConfig {
 
 	public void copyFrom(PlayerDreamsConfig other) {
 		checkWritable();
+		this.enabled = other.enabled;
 		this.values.clear();
 		for (OptionSpec spec : OptionRegistry.allOptions()) {
 			Object raw = other.values.get(spec.id());
@@ -68,6 +76,18 @@ public final class PlayerDreamsConfig {
 				this.lootOverrides.put(id, ov);
 			}
 		});
+	}
+
+	// =========================================================================
+	// Master Functionality Switch (independent from parameter values)
+	// =========================================================================
+	public boolean isEnabled() {
+		return this.enabled;
+	}
+
+	public void setEnabled(boolean enabled) {
+		checkWritable();
+		this.enabled = enabled;
 	}
 
 	// =========================================================================
@@ -387,6 +407,7 @@ public final class PlayerDreamsConfig {
 	public JsonObject toJson() {
 		JsonObject root = new JsonObject();
 		root.addProperty("schemaVersion", 1);
+		root.addProperty("enabled", this.enabled);
 
 		JsonObject optsObj = new JsonObject();
 		for (OptionSpec spec : OptionRegistry.allOptions()) {
@@ -460,6 +481,13 @@ public final class PlayerDreamsConfig {
 		PlayerDreamsConfig cfg = new PlayerDreamsConfig();
 		if (root == null) {
 			return cfg;
+		}
+		if (root.has("enabled") && root.get("enabled").isJsonPrimitive()) {
+			try {
+				cfg.setEnabled(root.get("enabled").getAsBoolean());
+			} catch (Exception ignored) {
+				// Keep functionality enabled when the master switch field is malformed.
+			}
 		}
 		if (root.has("options") && root.get("options").isJsonObject()) {
 			JsonObject optsObj = root.getAsJsonObject("options");
@@ -553,6 +581,9 @@ public final class PlayerDreamsConfig {
 	// =========================================================================
 	public static final StreamCodec<ByteBuf, PlayerDreamsConfig> STREAM_CODEC = StreamCodec.of(
 		(buf, cfg) -> {
+			// Keep the master switch outside the sparse option list so it never participates in
+			// preset/reset semantics and a disabled client still receives exact parameter values.
+			ByteBufCodecs.BOOL.encode(buf, cfg.enabled);
 			List<OptionSpec> modified = new ArrayList<>();
 			for (OptionSpec spec : OptionRegistry.allOptions()) {
 				if (cfg.isModified(spec)) {
@@ -579,6 +610,7 @@ public final class PlayerDreamsConfig {
 		},
 		buf -> {
 			PlayerDreamsConfig cfg = new PlayerDreamsConfig();
+			cfg.setEnabled(ByteBufCodecs.BOOL.decode(buf));
 			int optCount = ByteBufCodecs.VAR_INT.decode(buf);
 			ControlType[] types = ControlType.values();
 			for (int i = 0; i < optCount; i++) {

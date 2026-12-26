@@ -21,7 +21,7 @@ public final class EdgeJumpHelper {
 	}
 
 	public static boolean shouldTriggerEdgeJump(LocalPlayer player) {
-		if (player == null || !ClientConfigBridge.isClientAuthorized()) {
+		if (player == null || !ClientConfigBridge.isFunctionalityEnabled()) {
 			return false;
 		}
 		if (!ClientConfigBridge.getConfig().getBool("edge_jump")) {

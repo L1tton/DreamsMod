@@ -42,7 +42,7 @@ public final class AimAssistController {
 	}
 
 	public static void onTurnPlayer(Minecraft minecraft, double deltaTimeSeconds) {
-		if (minecraft == null || !ClientConfigBridge.isClientAuthorized()) {
+		if (minecraft == null || !ClientConfigBridge.isFunctionalityEnabled()) {
 			reset();
 			return;
 		}

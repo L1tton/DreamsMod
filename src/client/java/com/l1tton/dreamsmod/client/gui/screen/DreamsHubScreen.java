@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
  * Layer 1: Litematica-style dual-column Hub panel.
  * Left column: Pillar.PARAMS (5 modules) + pillar [Dream 的设置] / [恢复默认].
  * Right column: Pillar.EVIDENCE (6 modules) + pillar [Dream 推荐] / [恢复默认].
- * Footer: Global modified counter + global [Dream 的设置] / [恢复默认] / [完成].
+ * Footer: Right-aligned global modified counter + adjacent [Dream 的设置] + right-aligned [恢复默认] / [设置] / [完成].
  */
 public class DreamsHubScreen extends DreamsBaseScreen {
 	private int panelLeft;
@@ -119,13 +119,17 @@ public class DreamsHubScreen extends DreamsBaseScreen {
 			this.moduleButtons.put(mod.id(), btn);
 		}
 
-		// Footer buttons: Global [Emerald Dream 的设置], [恢复默认], [完成]
-		int doneW = 54;
-		int globalResetW = 62;
-		int globalDreamW = 104;
+		// Footer buttons: left-third global [Dream 的设置]; right-aligned [恢复默认], [设置], [完成].
+		// Dream button x is shared with every column screen so it stays fixed when navigating.
+		int gap = DreamUiStyle.FOOTER_ACTION_GAP;
+		int doneW = DreamUiStyle.FOOTER_DONE_WIDTH;
+		int globalResetW = DreamUiStyle.FOOTER_RESET_WIDTH;
+		int settingsW = DreamUiStyle.FOOTER_SETTINGS_WIDTH;
+		int globalDreamW = DreamUiStyle.FOOTER_DREAM_BUTTON_WIDTH;
 		int doneX = this.panelLeft + this.panelWidth - doneW;
-		int globalResetX = doneX - 4 - globalResetW;
-		int globalDreamX = globalResetX - 4 - globalDreamW;
+		int settingsX = doneX - gap - settingsW;
+		int globalResetX = settingsX - gap - globalResetW;
+		int globalDreamX = DreamUiStyle.footerDreamButtonX(this.width);
 
 		this.globalDreamBtn = this.addRenderableWidget(
 			new DreamStoneButton(globalDreamX, footerTop, globalDreamW, 20, "Dream 的设置", () -> applyGlobalAction(true))
@@ -134,6 +138,10 @@ public class DreamsHubScreen extends DreamsBaseScreen {
 		);
 		this.globalResetBtn = this.addRenderableWidget(
 			new DreamStoneButton(globalResetX, footerTop, globalResetW, 20, "恢复默认", () -> applyGlobalAction(false))
+		);
+		this.addRenderableWidget(
+			new DreamStoneButton(settingsX, footerTop, settingsW, 20, "设置",
+				() -> this.minecraft.gui.setScreen(new DreamsSettingsScreen(DreamsHubScreen::new)))
 		);
 		this.addRenderableWidget(
 			new DreamStoneButton(doneX, footerTop, doneW, 20, "完成", this::onClose)
@@ -245,7 +253,8 @@ public class DreamsHubScreen extends DreamsBaseScreen {
 		// Footer left: global active modification counter
 		int totalModified = ClientConfigBridge.getConfig().countModifiedGlobal();
 		String countLabel = "当前激活修改: " + totalModified + " 项";
-		graphics.text(this.font, countLabel, this.panelLeft, this.height - 22,
+		int countX = DreamUiStyle.footerLegendRightX(this.width) - this.font.width(countLabel);
+		graphics.text(this.font, countLabel, countX, this.height - 22,
 			totalModified > 0 ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GRAY, true);
 
 		super.extractRenderState(graphics);

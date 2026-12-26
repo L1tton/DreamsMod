@@ -63,7 +63,7 @@ public final class EvidenceClientController {
 	 * triggering an immediate chunk/tint/map/world-border refresh whenever the effective state changes.
 	 */
 	public static void syncCoordShieldState() {
-		boolean authorized = ClientConfigBridge.isClientAuthorized();
+		boolean authorized = ClientConfigBridge.isFunctionalityEnabled();
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
 		boolean shieldActive = authorized && COORD_SHIELD_ON.equals(cfg.getCycle("coord_shield"));
 
@@ -130,7 +130,7 @@ public final class EvidenceClientController {
 		// Keep CoordShieldState aligned if player opened singleplayer world to LAN mid-session
 		syncCoordShieldState();
 
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return;
 		}
 		secondTickAccumulator++;
@@ -163,7 +163,7 @@ public final class EvidenceClientController {
 	 * Triggers independent one-shot jumps even when 2.2~2.4 are set to Normal; skips ONLY when explicitly Disabled.
 	 */
 	public static void handleVisualJump(TriggerVisualJumpPayload payload) {
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return;
 		}
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
@@ -194,40 +194,43 @@ public final class EvidenceClientController {
 	}
 
 	public static boolean isCloudDisabled() {
-		return ClientConfigBridge.isClientAuthorized()
+		return ClientConfigBridge.isFunctionalityEnabled()
 			&& CLOUD_DISABLED.equals(ClientConfigBridge.getConfig().getCycle("cloud_mode"));
 	}
 
 	public static long getVirtualCloudTickOffset() {
-		if (!ClientConfigBridge.isClientAuthorized() || isCloudDisabled()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled() || isCloudDisabled()) {
 			return 0L;
 		}
 		return virtualCloudTickOffset;
 	}
 
 	public static boolean isGlintDisabled() {
-		return ClientConfigBridge.isClientAuthorized()
+		return ClientConfigBridge.isFunctionalityEnabled()
 			&& GLINT_DISABLED.equals(ClientConfigBridge.getConfig().getCycle("glint_mode"));
 	}
 
 	public static long getVirtualGlintMillisOffset() {
-		if (!ClientConfigBridge.isClientAuthorized() || isGlintDisabled()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled() || isGlintDisabled()) {
 			return 0L;
 		}
 		return virtualGlintMillisOffset;
 	}
 
 	public static boolean isCompassFakeActive() {
-		return ClientConfigBridge.isClientAuthorized()
+		return ClientConfigBridge.isFunctionalityEnabled()
 			&& ClientConfigBridge.getConfig().getBool("compass_fake");
 	}
 
 	public static boolean isDreamF3Enabled() {
-		return ClientConfigBridge.isClientAuthorized()
+		return ClientConfigBridge.isFunctionalityEnabled()
 			&& ClientConfigBridge.getConfig().getBool("f3_small");
 	}
 
 	public static float getDreamF3Scale() {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
+			return 1.0F;
+		}
 		return Math.clamp(ClientConfigBridge.getConfig().getFloat("f3_scale"), 0.40F, 1.00F);
 	}
 

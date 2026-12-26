@@ -121,13 +121,17 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 		));
 		this.populateOptionEntries(false);
 
-		// Bottom bar: Module [Emerald Dream 的设置/推荐], [恢复默认], [完成]
-		int doneW = 54;
-		int resetW = 62;
-		int dreamW = 104;
+		// Bottom bar: module [Dream 的设置/推荐] beside the right-aligned footer legend + right-aligned actions.
+		// The Dream button and legend edge use shared window-only anchors so they never move between columns.
+		int gap = DreamUiStyle.FOOTER_ACTION_GAP;
+		int doneW = DreamUiStyle.FOOTER_DONE_WIDTH;
+		int resetW = DreamUiStyle.FOOTER_RESET_WIDTH;
+		int settingsW = DreamUiStyle.FOOTER_SETTINGS_WIDTH;
+		int dreamW = DreamUiStyle.FOOTER_DREAM_BUTTON_WIDTH;
 		int doneX = this.panelLeft + this.panelWidth - doneW;
-		int resetX = doneX - 4 - resetW;
-		int dreamX = resetX - 4 - dreamW;
+		int settingsX = doneX - gap - settingsW;
+		int resetX = settingsX - gap - resetW;
+		int dreamX = DreamUiStyle.footerDreamButtonX(this.width);
 
 		String dreamLabel = this.module.pillar() == Pillar.EVIDENCE ? "Dream 推荐" : "Dream 的设置";
 		this.moduleDreamBtn = this.addRenderableWidget(
@@ -137,6 +141,9 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 		);
 		this.moduleResetBtn = this.addRenderableWidget(
 			new DreamStoneButton(resetX, footerTop, resetW, 20, "恢复默认", () -> applyModulePreset(false))
+		);
+		this.addRenderableWidget(
+			new DreamStoneButton(settingsX, footerTop, settingsW, 20, "设置", this::openSettings)
 		);
 		this.addRenderableWidget(
 			new DreamStoneButton(doneX, footerTop, doneW, 20, "完成", this::returnToHub)
@@ -280,6 +287,11 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 		this.minecraft.gui.setScreen(new DreamsHubScreen());
 	}
 
+	private void openSettings() {
+		this.flushPendingEdits();
+		this.minecraft.gui.setScreen(new DreamsSettingsScreen(() -> new DreamsCategoryScreen(this.module.id())));
+	}
+
 	@Override
 	protected void flushPendingEdits() {
 		if (this.optionList != null) {
@@ -337,13 +349,15 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 
 		// Footer left: 2px status bar legend
 		int legendY = this.height - 20;
-		int lx = this.panelLeft;
-		graphics.fill(lx, legendY - 1, lx + 2, legendY + 9, DreamUiStyle.STATUS_DREAM);
 		String dreamLegend = "Dream 预设/推荐";
+		String customLegend = "自定义";
+		int legendW = 19 + this.font.width(dreamLegend) + this.font.width(customLegend);
+		int lx = DreamUiStyle.footerLegendRightX(this.width) - legendW;
+		graphics.fill(lx, legendY - 1, lx + 2, legendY + 9, DreamUiStyle.STATUS_DREAM);
 		graphics.text(this.font, dreamLegend, lx + 5, legendY, DreamUiStyle.TEXT_GREEN, true);
 		int lx2 = lx + 14 + this.font.width(dreamLegend);
 		graphics.fill(lx2, legendY - 1, lx2 + 2, legendY + 9, DreamUiStyle.STATUS_CUSTOM);
-		graphics.text(this.font, "自定义", lx2 + 5, legendY, DreamUiStyle.TEXT_GOLD, true);
+		graphics.text(this.font, customLegend, lx2 + 5, legendY, DreamUiStyle.TEXT_GOLD, true);
 
 		super.extractRenderState(graphics);
 

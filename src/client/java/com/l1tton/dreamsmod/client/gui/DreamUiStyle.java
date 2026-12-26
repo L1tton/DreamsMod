@@ -93,6 +93,15 @@ public final class DreamUiStyle {
 	public static final ItemStack CHEST_STACK = new ItemStack(Items.CHEST);
 	public static final ItemStack COMPASS_STACK = new ItemStack(Items.COMPASS);
 
+	// Shared footer geometry: every column uses the same preset switch x and compact right-side actions.
+	public static final int FOOTER_DREAM_BUTTON_WIDTH = 104;
+	public static final int FOOTER_DONE_WIDTH = 44;
+	public static final int FOOTER_SETTINGS_WIDTH = 34;
+	public static final int FOOTER_RESET_WIDTH = 52;
+	public static final int FOOTER_ACTION_GAP = 3;
+	public static final int FOOTER_DREAM_GAP = 8;
+	private static final int FOOTER_DREAM_BUTTON_FROM_LEFT = 134;
+
 	private static final Map<Identifier, ItemStack> ITEM_STACK_CACHE = new ConcurrentHashMap<>();
 	private static final String MOD_VERSION = FabricLoader.getInstance()
 		.getModContainer(DreamsMod.MOD_ID)
@@ -147,6 +156,31 @@ public final class DreamUiStyle {
 	 */
 	public static void refreshWorldVisuals() {
 		ClientConfigBridge.triggerVisualRefresh();
+	}
+
+	/**
+	 * Fixed footer x for the Dream preset button, shared by the Hub, option columns and loot workbench.
+	 * The button sits a small fixed gap to the right of a shared footer legend edge. All three
+	 * screens right-align their bottom-left status text to {@link #footerLegendRightX(int)}, so the
+	 * button stays equally close to the text (about one-third of the screen on narrow layouts) and
+	 * never shifts when entering a different column. It depends only on window width.
+	 */
+	public static int footerDreamButtonX(int screenWidth) {
+		return footerLeftX(screenWidth) + FOOTER_DREAM_BUTTON_FROM_LEFT;
+	}
+
+	/** Common right edge for bottom-left footer legends, leaving a fixed gap before the Dream button. */
+	public static int footerLegendRightX(int screenWidth) {
+		return footerDreamButtonX(screenWidth) - FOOTER_DREAM_GAP;
+	}
+
+	/** Left edge of the widest (loot workbench) footer column, reused as the shared footer grid origin. */
+	private static int footerLeftX(int screenWidth) {
+		int lootPanelWidth = Math.min(screenWidth - 14, 650);
+		if (lootPanelWidth < 380) {
+			lootPanelWidth = Math.max(300, screenWidth - 6);
+		}
+		return (screenWidth - lootPanelWidth) / 2;
 	}
 
 	/**

@@ -166,7 +166,7 @@ public final class LootTableNameHelper {
 	public static String categoryLabel(String category) {
 		return switch (category) {
 			case "all" -> "全部";
-			case "dream" -> "★Dream涉事";
+			case "dream" -> "⭐Dream推荐";
 			case "chests" -> "箱子";
 			case "entities" -> "生物";
 			case "gameplay" -> "玩法";

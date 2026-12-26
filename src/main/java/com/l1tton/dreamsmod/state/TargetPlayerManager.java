@@ -251,9 +251,13 @@ public final class TargetPlayerManager {
 			return false;
 		}
 		if (!player.level().isClientSide()) {
-			return isTarget(player.getUUID());
+			if (!isTarget(player.getUUID())) {
+				return false;
+			}
+			PlayerDreamsConfig cfg = SERVER_CONFIGS.get(player.getUUID());
+			return cfg == null || cfg.isEnabled();
 		}
-		return player.isLocalPlayer() && ClientConfigBridge.isClientAuthorized();
+		return player.isLocalPlayer() && ClientConfigBridge.isFunctionalityEnabled();
 	}
 
 	/**
@@ -267,7 +271,7 @@ public final class TargetPlayerManager {
 		if (!player.level().isClientSide()) {
 			return getServerConfigOrVanilla(player.getUUID());
 		}
-		if (player.isLocalPlayer() && ClientConfigBridge.isClientAuthorized()) {
+		if (player.isLocalPlayer() && ClientConfigBridge.isFunctionalityEnabled()) {
 			return ClientConfigBridge.getConfig();
 		}
 		return PlayerDreamsConfig.VANILLA_READONLY;
@@ -276,6 +280,10 @@ public final class TargetPlayerManager {
 	public static @Nullable PlayerDreamsConfig getServerConfigIfTarget(@Nullable UUID uuid) {
 		if (!isTarget(uuid)) {
 			return null;
+		}
+		PlayerDreamsConfig existing = SERVER_CONFIGS.get(uuid);
+		if (existing != null) {
+			return existing.isEnabled() ? existing : null;
 		}
 		return SERVER_CONFIGS.computeIfAbsent(uuid, ignored -> new PlayerDreamsConfig());
 	}

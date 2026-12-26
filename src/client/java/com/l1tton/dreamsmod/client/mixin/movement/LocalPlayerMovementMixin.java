@@ -45,7 +45,7 @@ public abstract class LocalPlayerMovementMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Abilities;getFlyingSpeed()F")
 	)
 	private float dreamsmod$overrideCreativeVerticalFlySpeed(Abilities abilities, Operation<Float> original) {
-		if (ClientConfigBridge.isClientAuthorized()) {
+		if (ClientConfigBridge.isFunctionalityEnabled()) {
 			float flySpd = ClientConfigBridge.getConfig().getFloat("creative_fly_spd");
 			if (MovementConfigHelper.differs(flySpd, 0.05)) {
 				return flySpd;
@@ -60,7 +60,7 @@ public abstract class LocalPlayerMovementMixin {
 	 */
 	@ModifyReturnValue(method = "itemUseSpeedMultiplier", at = @At("RETURN"))
 	private float dreamsmod$modifyItemUseSpeed(float original) {
-		if (ClientConfigBridge.isClientAuthorized() && original < 1.0F) {
+		if (ClientConfigBridge.isFunctionalityEnabled() && original < 1.0F) {
 			float configured = ClientConfigBridge.getConfig().getFloat("item_use_spd");
 			if (MovementConfigHelper.differs(configured, 0.20)) {
 				return Math.max(original, configured);

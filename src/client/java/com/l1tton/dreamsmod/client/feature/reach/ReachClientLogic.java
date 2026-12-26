@@ -16,7 +16,7 @@ public final class ReachClientLogic {
 	}
 
 	public static double getEffectiveNameTagDistance(double vanillaDistance) {
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return vanillaDistance;
 		}
 		double configured = ClientConfigBridge.getConfig().getDouble("name_tag_distance");
@@ -27,7 +27,7 @@ public final class ReachClientLogic {
 	}
 
 	public static double getEffectiveBelowNameDistance(double vanillaDistance) {
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return vanillaDistance;
 		}
 		double configured = ClientConfigBridge.getConfig().getDouble("below_name_distance");
@@ -43,7 +43,7 @@ public final class ReachClientLogic {
 	 * values {@code <= 64.0} keep vanilla 32.0 here and let {@code extractNameTags} clamp downward cleanly.
 	 */
 	public static double getEffectiveSneakNameTagDistSqr() {
-		if (!ClientConfigBridge.isClientAuthorized()) {
+		if (!ClientConfigBridge.isFunctionalityEnabled()) {
 			return VANILLA_SNEAK_NAME_TAG_DISTANCE * VANILLA_SNEAK_NAME_TAG_DISTANCE;
 		}
 		double configured = ClientConfigBridge.getConfig().getDouble("name_tag_distance");

@@ -41,7 +41,7 @@ public final class AutoAttackController {
 			nonFullCooldownTicks--;
 		}
 
-		if (minecraft == null || !ClientConfigBridge.isClientAuthorized()) {
+		if (minecraft == null || !ClientConfigBridge.isFunctionalityEnabled()) {
 			return;
 		}
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
