@@ -249,21 +249,21 @@ public final class OptionRegistry {
 		final String g2t = "交互、攻击与武器范围";
 		reg(OptionSpec.slider("reach_block", mod, g2, g2t, "方块交互距离", 0.0, 64.0, 0.5, 1, " 格", 4.5, 4.5).icon("diamond_pickaxe").syncToServer().build());
 		reg(OptionSpec.slider("reach_entity", mod, g2, g2t, "实体交互与攻击距离", 0.0, 64.0, 0.1, 1, " 格", 3.0, 3.0).icon("diamond_sword").syncToServer().build());
-		reg(OptionSpec.slider("hitbox_margin", mod, g2, g2t, "近战命中碰撞箱外扩边距", 0.00, 1.00, 0.05, 2, " 格", 0.00, 0.00).syncToServer().build());
+		reg(OptionSpec.slider("hitbox_margin", mod, g2, g2t, "近战命中碰撞箱外扩边距", 0.00, 1.00, 0.05, 2, " 格", 0.00, 0.00).icon("iron_sword").syncToServer().build());
 		reg(OptionSpec.slider("spear_min_reach", mod, g2, g2t, "26.4 长矛近身盲区距离", 0.0, 4.5, 0.1, 1, " 格", 2.0, 2.0).icon("diamond_spear").syncToServer().build());
 		reg(OptionSpec.slider("spear_max_reach", mod, g2, g2t, "26.4 长矛最大攻击距离", 2.0, 64.0, 0.5, 1, " 格", 4.5, 4.5).icon("diamond_spear").syncToServer().build());
-		reg(OptionSpec.slider("sweep_range", mod, g2, g2t, "横扫之刃波及半径", 1.0, 16.0, 0.5, 1, " 格", 3.0, 3.0).syncToServer().build());
+		reg(OptionSpec.slider("sweep_range", mod, g2, g2t, "横扫之刃波及半径", 1.0, 16.0, 0.5, 1, " 格", 3.0, 3.0).icon("diamond_sword").syncToServer().build());
 		reg(OptionSpec.slider("mace_knockback_radius", mod, g2, g2t, "重锤猛击范围击退半径", 1.0, 16.0, 0.5, 1, " 格", 3.5, 3.5).icon("mace").syncToServer().build());
 		reg(OptionSpec.slider("projectile_margin", mod, g2, g2t, "弹射物飞行命中框外扩上限", 0.00, 1.50, 0.05, 2, " 格", 0.30, 0.30).icon("arrow").syncToServer().build());
 
 		// Group 3: reach_pickup_utility (11 items)
 		final String g3 = "reach_pickup_utility";
 		final String g3t = "拾取、钓鱼、睡眠、拴绳与道具范围";
-		reg(OptionSpec.slider("pickup_range", mod, g3, g3t, "掉落物与经验直接拾取外扩", 0.0, 16.0, 0.5, 1, " 格", 1.0, 1.0).syncToServer().build());
+		reg(OptionSpec.slider("pickup_range", mod, g3, g3t, "掉落物与经验直接拾取外扩", 0.0, 16.0, 0.5, 1, " 格", 1.0, 1.0).icon("hopper").syncToServer().build());
 		reg(OptionSpec.slider("xp_follow_range", mod, g3, g3t, "经验球自动追踪吸附半径", 0.0, 32.0, 0.5, 1, " 格", 8.0, 8.0).icon("experience_bottle").syncToServer().build());
 		reg(OptionSpec.slider("fishing_max_dist", mod, g3, g3t, "鱼漂最大不断线距离", 4.0, 128.0, 2.0, 0, " 格", 32.0, 32.0).icon("fishing_rod").syncToServer().build());
 		reg(OptionSpec.slider("bed_reach_range", mod, g3, g3t, "床睡眠允许触达距离", 1.0, 32.0, 0.5, 1, " 格", 3.0, 3.0).icon("red_bed").syncToServer().build());
-		reg(OptionSpec.slider("bed_monster_range", mod, g3, g3t, "床睡眠怪物阻挡检测半径", 0.0, 32.0, 0.5, 1, " 格", 8.0, 8.0).syncToServer().build());
+		reg(OptionSpec.slider("bed_monster_range", mod, g3, g3t, "床睡眠怪物阻挡检测半径", 0.0, 32.0, 0.5, 1, " 格", 8.0, 8.0).icon("red_bed").syncToServer().build());
 		reg(OptionSpec.slider("leash_elastic_range", mod, g3, g3t, "拴绳弹性牵引起始距离", 1.0, 32.0, 0.5, 1, " 格", 6.0, 6.0).icon("lead").syncToServer().build());
 		reg(OptionSpec.slider("leash_snap_range", mod, g3, g3t, "拴绳最大拉断距离", 4.0, 64.0, 1.0, 0, " 格", 12.0, 12.0).icon("lead").syncToServer().build());
 		reg(OptionSpec.slider("pet_teleport_range", mod, g3, g3t, "驯服宠物瞬间传送触发距离", 4.0, 64.0, 1.0, 0, " 格", 12.0, 12.0).icon("bone").syncToServer().build());
@@ -276,18 +276,18 @@ public final class OptionRegistry {
 		final String g4t = "视野、相机、名牌与路径点范围";
 		reg(OptionSpec.slider("camera_distance", mod, g4, g4t, "第三人称相机距离", 0.0, 32.0, 0.5, 1, " 格", 4.0, 4.0).icon("spyglass").syncToServer().build());
 		reg(OptionSpec.slider("name_tag_distance", mod, g4, g4t, "实体名牌可见距离", 0.0, 512.0, 4.0, 0, " 格", 64.0, 64.0).icon("name_tag").build());
-		reg(OptionSpec.slider("below_name_distance", mod, g4, g4t, "名牌下方计分板可见距离", 0.0, 512.0, 2.0, 0, " 格", 10.0, 10.0).build());
+		reg(OptionSpec.slider("below_name_distance", mod, g4, g4t, "名牌下方计分板可见距离", 0.0, 512.0, 2.0, 0, " 格", 10.0, 10.0).icon("name_tag").build());
 		reg(OptionSpec.slider("waypoint_transmit_range", mod, g4, g4t, "路径点发送范围", 0.0, 60000000.0, 1000.0, 0, " 格", 60000000.0, 60000000.0).icon("compass").syncToServer().build());
 		reg(OptionSpec.slider("waypoint_receive_range", mod, g4, g4t, "路径点接收范围", 0.0, 60000000.0, 1000.0, 0, " 格", 60000000.0, 60000000.0).icon("compass").syncToServer().build());
 
 		// Group 5: reach_mob_perception (8 items)
 		final String g5 = "reach_mob_perception";
 		final String g5t = "怪物感知、末影人、苦力怕、猪灵与动物诱惑";
-		reg(OptionSpec.slider("mob_visibility_mult", mod, g5, g5t, "怪物首次发现可见度倍率", 0.00, 1.00, 0.05, 2, "×", 1.00, 1.00).syncToServer().build());
+		reg(OptionSpec.slider("mob_visibility_mult", mod, g5, g5t, "怪物首次发现可见度倍率", 0.00, 1.00, 0.05, 2, "×", 1.00, 1.00).icon("zombie_head").syncToServer().build());
 		reg(OptionSpec.slider("enderman_stare_range", mod, g5, g5t, "末影人对视激怒最大距离", 0.0, 128.0, 2.0, 0, " 格", 64.0, 64.0).icon("ender_pearl").syncToServer().build());
-		reg(OptionSpec.slider("enderman_freeze_range", mod, g5, g5t, "末影人激怒后凝视定身距离", 4.0, 64.0, 1.0, 0, " 格", 16.0, 16.0).syncToServer().build());
+		reg(OptionSpec.slider("enderman_freeze_range", mod, g5, g5t, "末影人激怒后凝视定身距离", 4.0, 64.0, 1.0, 0, " 格", 16.0, 16.0).icon("ender_pearl").syncToServer().build());
 		reg(OptionSpec.slider("creeper_swell_range", mod, g5, g5t, "苦力怕起爆触发距离", 0.5, 12.0, 0.5, 1, " 格", 3.0, 3.0).icon("gunpowder").syncToServer().build());
-		reg(OptionSpec.slider("creeper_abort_range", mod, g5, g5t, "苦力怕充能缩回脱离距离", 1.0, 24.0, 0.5, 1, " 格", 7.0, 7.0).syncToServer().build());
+		reg(OptionSpec.slider("creeper_abort_range", mod, g5, g5t, "苦力怕充能缩回脱离距离", 1.0, 24.0, 0.5, 1, " 格", 7.0, 7.0).icon("gunpowder").syncToServer().build());
 		reg(OptionSpec.slider("piglin_anger_range", mod, g5, g5t, "猪灵开箱 / 挖金激怒半径", 0.0, 48.0, 1.0, 0, " 格", 16.0, 16.0).icon("gold_ingot").syncToServer().build());
 		reg(OptionSpec.slider("piglin_gold_walk_range", mod, g5, g5t, "猪灵走向掉落金锭最大距离", 1.0, 32.0, 1.0, 0, " 格", 9.0, 9.0).icon("gold_ingot").syncToServer().build());
 		reg(OptionSpec.slider("animal_tempt_mult", mod, g5, g5t, "动物食物诱惑半径倍率", 0.00, 8.00, 0.25, 2, "×", 1.00, 1.00).icon("wheat").syncToServer().build());
@@ -344,13 +344,13 @@ public final class OptionRegistry {
 		final String mG = "misc_main";
 		final String mGt = "其他";
 		reg(OptionSpec.bool("end_xp", "misc", mG, mGt, "接近黑曜石柱时 >100 经验重置为 100 (7级)", false, true).icon("obsidian").recBool().syncToServer().build());
-		reg(OptionSpec.slider("end_xp_dist", "misc", mG, mGt, "黑曜石柱触发距离", 2.0, 48.0, 0.5, 1, " 格", 12.0, 12.0).dep("end_xp", Boolean.TRUE).syncToServer().build());
+		reg(OptionSpec.slider("end_xp_dist", "misc", mG, mGt, "黑曜石柱触发距离", 2.0, 48.0, 0.5, 1, " 格", 12.0, 12.0).icon("obsidian").dep("end_xp", Boolean.TRUE).syncToServer().build());
 		reg(OptionSpec.cycle("death_xp", "misc", mG, mGt, "玩家死亡经验掉落",
 			List.of("正常", "关闭", "原样掉落"), "正常", "正常").icon("experience_bottle").recOption("正常").syncToServer().build());
 		reg(OptionSpec.bool("slime_chunk", "misc", mG, mGt, "在任何区块生成史莱姆", false, true).icon("slime_ball").recBool().syncToServer().build());
 		reg(OptionSpec.bool("gravel_flint", "misc", mG, mGt, "首次挖掘沙砾不掉落燧石", false, true).icon("gravel").recBool().syncToServer().build());
-		reg(OptionSpec.bool("f3_small", "misc", mG, mGt, "录制模组定制精简小 F3 界面", false, true).recBool().build());
-		reg(OptionSpec.slider("f3_scale", "misc", mG, mGt, "F3 调试界面缩放比例", 0.40, 1.00, 0.05, 2, "×", 1.00, 0.65).dep("f3_small", Boolean.TRUE).build());
+		reg(OptionSpec.bool("f3_small", "misc", mG, mGt, "录制模组定制精简小 F3 界面", false, true).icon("compass").recBool().build());
+		reg(OptionSpec.slider("f3_scale", "misc", mG, mGt, "F3 调试界面缩放比例", 0.40, 1.00, 0.05, 2, "×", 1.00, 0.65).icon("compass").dep("f3_small", Boolean.TRUE).build());
 	}
 
 	public static List<ModuleSpec> modules() {
