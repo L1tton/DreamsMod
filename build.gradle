@@ -26,6 +26,7 @@ dependencies {
 }
 
 processResources {
+	filteringCharset = "UTF-8"
 	def version = project.version
 	inputs.property "version", version
 
@@ -37,6 +38,22 @@ processResources {
 tasks.withType(JavaCompile).configureEach {
 	it.options.encoding = "UTF-8"
 	it.options.release = 25
+}
+
+tasks.withType(Javadoc).configureEach {
+	it.options.encoding = "UTF-8"
+	it.options.charSet = "UTF-8"
+}
+
+tasks.withType(JavaExec).configureEach {
+	it.defaultCharacterEncoding = "UTF-8"
+	it.jvmArgs(
+		"-Dfile.encoding=UTF-8",
+		"-Dstdout.encoding=UTF-8",
+		"-Dstderr.encoding=UTF-8",
+		"-Dsun.stdout.encoding=UTF-8",
+		"-Dsun.stderr.encoding=UTF-8"
+	)
 }
 
 java {
