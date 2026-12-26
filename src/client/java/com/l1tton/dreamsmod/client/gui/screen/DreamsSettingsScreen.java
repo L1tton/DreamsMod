@@ -4,9 +4,11 @@ import com.l1tton.dreamsmod.client.gui.DreamUiStyle;
 import com.l1tton.dreamsmod.client.gui.GuiClientBootstrap;
 import com.l1tton.dreamsmod.client.gui.widget.DreamStoneButton;
 import com.l1tton.dreamsmod.client.hotkey.DreamShortcutActions;
+import com.l1tton.dreamsmod.client.hotkey.KeyConflictAnalyzer;
 import com.l1tton.dreamsmod.config.ClientConfigBridge;
 import com.l1tton.dreamsmod.config.PlayerDreamsConfig;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +20,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -52,9 +55,13 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 	private int bindingButtonWidth;
 
 	private final Map<KeyMapping, DreamStoneButton> shortcutButtons = new LinkedHashMap<>();
+	private final Map<KeyMapping, KeyConflictAnalyzer.AnalysisResult> conflictCache = new LinkedHashMap<>();
 	private @Nullable DreamStoneButton resetAllKeysBtn;
 	private @Nullable DreamStoneButton masterToggleBtn;
 	private @Nullable KeyMapping selectedKey;
+
+	private static final int SUBTEXT_RED = 0xFFFFAAAA;
+	private static final int SUBTEXT_YELLOW = 0xFFFFDD88;
 
 	public DreamsSettingsScreen(Supplier<Screen> returnTarget) {
 		super(Component.literal("面板设置"));
@@ -116,11 +123,14 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 
 	private void initShortcutTab(int footerTop, int doneX, int gap) {
 		List<KeyMapping> mappings = GuiClientBootstrap.keyMappings();
-		this.shortcutRowStart = this.contentTop + 8;
-		this.shortcutRowHeight = Math.clamp(
-			(this.contentHeight - 40) / Math.max(1, mappings.size()), 22, 30
-		);
-		this.bindingButtonWidth = Math.min(176, Math.max(120, this.panelWidth / 3));
+		this.shortcutRowStart = this.contentTop + 6;
+		int availForRows = Math.max(100, this.contentHeight - 26);
+		int rawRowH = availForRows / Math.max(1, mappings.size());
+		this.shortcutRowHeight = Math.min(34, Math.max(26, rawRowH));
+		if (this.shortcutRowHeight * mappings.size() > availForRows) {
+			this.shortcutRowHeight = Math.max(20, rawRowH);
+		}
+		this.bindingButtonWidth = Math.min(136, Math.max(88, this.panelWidth / 4));
 		this.bindingButtonX = this.panelLeft + this.panelWidth - this.bindingButtonWidth - 10;
 
 		for (int i = 0; i < mappings.size(); i++) {
@@ -234,8 +244,24 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 				anyCustom = true;
 			}
 		}
+		this.refreshConflictAnalyses();
 		if (this.resetAllKeysBtn != null) {
 			this.resetAllKeysBtn.active = anyCustom;
+		}
+	}
+
+	private void refreshConflictAnalyses() {
+		this.conflictCache.clear();
+		for (KeyMapping mapping : GuiClientBootstrap.keyMappings()) {
+			this.conflictCache.put(mapping, KeyConflictAnalyzer.analyze(this.minecraft, mapping));
+		}
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (this.activeTab == Tab.SHORTCUTS && this.minecraft != null && this.minecraft.gui.screen() == this) {
+			this.refreshConflictAnalyses();
 		}
 	}
 
@@ -248,18 +274,6 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 		this.masterToggleBtn.active = !locked;
 		this.masterToggleBtn.setMessage(Component.literal(locked ? "未授权 (已锁定)" : (enabled ? "已启用" : "已关闭")));
 		this.masterToggleBtn.setTheme(!locked && enabled ? DreamStoneButton.Theme.DREAM : DreamStoneButton.Theme.NORMAL);
-	}
-
-	private boolean hasConflict(KeyMapping mapping) {
-		if (mapping.isUnbound() || this.minecraft.options == null) {
-			return false;
-		}
-		for (KeyMapping other : this.minecraft.options.keyMappings) {
-			if (other != mapping && other.same(mapping)) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	@Override
@@ -340,21 +354,50 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 		String footerHint = this.activeTab == Tab.SHORTCUTS
 			? "修改即时保存 · 支持键盘与鼠标按键"
 			: "关闭总开关不会修改、清空或重置任何参数";
-		graphics.text(this.font, footerHint, this.panelLeft, this.height - 20, DreamUiStyle.TEXT_GRAY, true);
+		int footerRightLimit = this.activeTab == Tab.SHORTCUTS && this.resetAllKeysBtn != null
+			? this.resetAllKeysBtn.getX() - 6
+			: this.panelLeft + this.panelWidth - DreamUiStyle.FOOTER_DONE_WIDTH - 6;
+		int maxFooterHintW = Math.max(40, footerRightLimit - this.panelLeft);
+		graphics.text(
+			this.font,
+			DreamUiStyle.trimToWidth(this.font, footerHint, maxFooterHintW),
+			this.panelLeft,
+			this.height - 20,
+			DreamUiStyle.TEXT_GRAY,
+			true
+		);
 
 		super.extractRenderState(graphics);
 	}
 
 	private void extractShortcutTab(GuiGraphicsExtractor graphics) {
 		List<KeyMapping> mappings = GuiClientBootstrap.keyMappings();
+		int mx = graphics.mouseX();
+		int my = graphics.mouseY();
+		int barX = this.bindingButtonX - 5;
+		int textLeft = this.panelLeft + 12;
+		int textRight = barX - 6;
+		int availW = Math.max(60, textRight - textLeft);
+		boolean twoLineCapable = this.shortcutRowHeight >= 26;
+
+		KeyConflictAnalyzer.AnalysisResult hoveredTooltipAnalysis = null;
+
 		for (int i = 0; i < mappings.size(); i++) {
 			KeyMapping mapping = mappings.get(i);
 			int rowY = this.shortcutRowStart + i * this.shortcutRowHeight;
 			int rowBottom = rowY + this.shortcutRowHeight;
 			boolean capturing = mapping == this.selectedKey;
+			boolean rowHovered = this.selectedKey == null
+				&& mx >= this.panelLeft + 4 && mx < this.panelLeft + this.panelWidth - 4
+				&& my >= rowY && my < rowBottom;
+
 			if (capturing) {
 				graphics.fill(
 					this.panelLeft + 4, rowY, this.panelLeft + this.panelWidth - 4, rowBottom, DreamUiStyle.ROW_SELECTED_BG
+				);
+			} else if (rowHovered) {
+				graphics.fill(
+					this.panelLeft + 4, rowY, this.panelLeft + this.panelWidth - 4, rowBottom, DreamUiStyle.ROW_HOVER_BG
 				);
 			}
 			if (i > 0) {
@@ -363,38 +406,102 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 				);
 			}
 
-			String displayName = Component.translatable(mapping.getName()).getString();
-			int textY = rowY + (this.shortcutRowHeight - 8) / 2;
-			graphics.text(
-				this.font,
-				DreamUiStyle.trimToWidth(this.font, displayName, Math.max(24, this.bindingButtonX - this.panelLeft - 36)),
-				this.panelLeft + 12,
-				textY,
-				capturing ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_WHITE,
-				true
+			KeyConflictAnalyzer.AnalysisResult analysis = this.conflictCache.getOrDefault(
+				mapping, KeyConflictAnalyzer.AnalysisResult.NONE
 			);
-			if (this.hasConflict(mapping)) {
-				String conflict = "按键冲突";
-				int conflictW = this.font.width(conflict);
+
+			// 2px graded conflict status bar immediately left of the binding button
+			if (analysis.hasAny()) {
+				int barColor = analysis.isRed() ? DreamUiStyle.TEXT_RED : DreamUiStyle.TEXT_GOLD;
+				graphics.fill(barX, rowY + 4, barX + 2, rowBottom - 4, barColor);
+				if (rowHovered) {
+					hoveredTooltipAnalysis = analysis;
+				}
+			}
+
+			String displayName = Component.translatable(mapping.getName()).getString();
+			int titleColor = capturing ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_WHITE;
+
+			if (!analysis.hasAny()) {
+				int textY = rowY + (this.shortcutRowHeight - 8) / 2;
 				graphics.text(
 					this.font,
-					conflict,
-					this.bindingButtonX - conflictW - 8,
+					DreamUiStyle.trimToWidth(this.font, displayName, availW),
+					textLeft,
 					textY,
-					DreamUiStyle.TEXT_RED,
+					titleColor,
 					true
 				);
+			} else {
+				int line1Y = twoLineCapable
+					? rowY + Math.max(3, (this.shortcutRowHeight - 20) / 2)
+					: rowY + (this.shortcutRowHeight - 8) / 2;
+				int badgeColor = analysis.isRed() ? DreamUiStyle.TEXT_RED : DreamUiStyle.TEXT_GOLD;
+
+				String badge = analysis.badgeText();
+				int badgeW = this.font.width(badge);
+				int titleW = this.font.width(displayName);
+				int gapW = 8;
+
+				// Switch to compact badge on narrow windows so title & badge never overlap
+				if (titleW + gapW + badgeW > availW) {
+					badge = analysis.compactBadgeText();
+					badgeW = this.font.width(badge);
+					gapW = 6;
+				}
+				int maxBadgeW = Math.max(24, availW - 24 - gapW);
+				String drawnBadge = DreamUiStyle.trimToWidth(this.font, badge, maxBadgeW);
+				int drawnBadgeW = this.font.width(drawnBadge);
+				int maxTitleW = Math.max(24, availW - gapW - drawnBadgeW);
+				graphics.text(
+					this.font,
+					DreamUiStyle.trimToWidth(this.font, displayName, maxTitleW),
+					textLeft,
+					line1Y,
+					titleColor,
+					true
+				);
+				graphics.text(
+					this.font,
+					drawnBadge,
+					textRight - drawnBadgeW,
+					line1Y,
+					badgeColor,
+					true
+				);
+
+				if (twoLineCapable && !analysis.subtext().isEmpty()) {
+					int line2Y = line1Y + 11;
+					int subColor = analysis.isRed() ? SUBTEXT_RED : SUBTEXT_YELLOW;
+					graphics.text(
+						this.font,
+						DreamUiStyle.trimToWidth(this.font, analysis.subtext(), availW),
+						textLeft,
+						line2Y,
+						subColor,
+						true
+					);
+				}
 			}
+		}
+
+		if (hoveredTooltipAnalysis != null && !hoveredTooltipAnalysis.tooltipLines().isEmpty()) {
+			int maxTooltipW = Math.min(310, Math.max(180, this.width - 28));
+			List<FormattedCharSequence> wrapped = new ArrayList<>();
+			for (Component line : hoveredTooltipAnalysis.tooltipLines()) {
+				wrapped.addAll(this.font.split(line, maxTooltipW));
+			}
+			graphics.setTooltipForNextFrame(this.font, wrapped, mx, my);
 		}
 
 		String instruction = this.selectedKey != null
 			? "请按下新的按键或鼠标按键；按 ESC 取消"
-			: "点击右侧按键开始修改；绿色高亮表示已自定义";
+			: "点击右侧修改 · 悬停行查看冲突优先级明细 · 红=真单键冲突 / 黄=组合键或异域共用";
 		graphics.centeredText(
 			this.font,
-			instruction,
+			DreamUiStyle.trimToWidth(this.font, instruction, this.panelWidth - 16),
 			this.panelLeft + this.panelWidth / 2,
-			this.contentTop + this.contentHeight - 14,
+			this.contentTop + this.contentHeight - 13,
 			this.selectedKey != null ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GRAY
 		);
 	}
