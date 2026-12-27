@@ -1,6 +1,7 @@
 package com.l1tton.dreamsmod.client.hotkey;
 
 import com.l1tton.dreamsmod.client.gui.GuiClientBootstrap;
+import com.l1tton.dreamsmod.config.ClientConfigBridge;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -411,13 +412,17 @@ public final class KeyConflictAnalyzer {
 		String secondName = selfRunsFirst ? shortModKeyName(other) : shortModKeyName(self);
 		boolean involvesMaster = self == GuiClientBootstrap.toggleModEnabledKey
 			|| other == GuiClientBootstrap.toggleModEnabledKey;
+		boolean notifyEnabled = ClientConfigBridge.isShortcutNotifyEnabled();
 		String masterNote = involvesMaster ? "，且同刻翻转总开关" : "";
+		String notifyNote = notifyEnabled ? "，开启切换提醒时后条提示会覆盖前条" : "，当前已静默提醒";
 
-		String shortImpact = "同键「" + otherName + "」: 同刻依次全触发(" + firstName + "→" + secondName + ")，后提示覆盖前提示" + masterNote;
+		String shortImpact = "同键「" + otherName + "」: 同刻依次全触发(" + firstName + "→" + secondName + ")" + notifyNote + masterNote;
 		List<Component> lines = new ArrayList<>();
 		lines.add(bulletRed("模组内冲突 · 同刻先后双触发", "DreamsMod「" + otherName + "」"));
 		lines.add(detailGray("时序: 按固定注册顺序 鞘翅 → 瞄准辅助 → 边缘起跳 → 总开关 依次全部执行"));
-		lines.add(detailYellow("影响: 本次顺序为「" + firstName + "」先、「" + secondName + "」后，动作栏后条提示会覆盖前条" + masterNote));
+		lines.add(detailYellow("影响: 本次顺序为「" + firstName + "」先、「" + secondName + "」后"
+			+ (notifyEnabled ? "，开启切换提醒时动作栏后条提示会覆盖前条" : "（当前已关闭切换提醒，两者均静默生效）")
+			+ masterNote));
 		return new ConflictEntry(other, otherName, Severity.RED, ConflictKind.INTERNAL_DUAL_TRIGGER, "", shortImpact, lines);
 	}
 

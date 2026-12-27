@@ -39,6 +39,8 @@ public final class DreamUiStyle {
 		Identifier.fromNamespaceAndPath(DreamsMod.MOD_ID, "widget/text_field_highlighted_green");
 	public static final Identifier SPRITE_SLOT_SELECTED_GREEN =
 		Identifier.fromNamespaceAndPath(DreamsMod.MOD_ID, "container/slot_selected_green");
+	public static final Identifier SPRITE_ICON_GEAR =
+		Identifier.fromNamespaceAndPath(DreamsMod.MOD_ID, "icon/gear");
 
 	// =========================================================================
 	// Reused Vanilla 26.4 Sprites
@@ -96,7 +98,6 @@ public final class DreamUiStyle {
 	// Shared footer geometry: every column uses the same preset switch x and compact right-side actions.
 	public static final int FOOTER_DREAM_BUTTON_WIDTH = 104;
 	public static final int FOOTER_DONE_WIDTH = 44;
-	public static final int FOOTER_SETTINGS_WIDTH = 34;
 	public static final int FOOTER_RESET_WIDTH = 52;
 	public static final int FOOTER_ACTION_GAP = 3;
 	public static final int FOOTER_DREAM_GAP = 8;
@@ -250,6 +251,13 @@ public final class DreamUiStyle {
 	public static void drawHudFoodIcon(GuiGraphicsExtractor graphics, int x, int y) {
 		graphics.blitSprite(GuiPipeline.TEXTURED, VANILLA_HUD_FOOD_EMPTY, x + 1, y + 1, 14, 14);
 		graphics.blitSprite(GuiPipeline.TEXTURED, VANILLA_HUD_FOOD_FULL, x + 1, y + 1, 14, 14);
+	}
+
+	/**
+	 * Draws the custom 16x16 vanilla-styled pixel gear icon ({@code dreamsmod:icon/gear}).
+	 */
+	public static void drawGearIcon(GuiGraphicsExtractor graphics, int x, int y) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, SPRITE_ICON_GEAR, x, y, 16, 16);
 	}
 
 	/**

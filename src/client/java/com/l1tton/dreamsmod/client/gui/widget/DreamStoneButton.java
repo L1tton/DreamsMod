@@ -150,7 +150,11 @@ public class DreamStoneButton extends AbstractButton {
 		}
 
 		Component msg = this.getMessage();
-		if (this.leftAlign) {
+		if (this.iconDrawer != null && msg.getString().isEmpty()) {
+			int iconX = this.getX() + (this.getWidth() - 16) / 2;
+			int iconY = this.getY() + (this.getHeight() - 16) / 2;
+			this.iconDrawer.draw(graphics, iconX, iconY);
+		} else if (this.leftAlign) {
 			int cursorX = this.getX() + 6;
 			if (this.iconDrawer != null) {
 				int iconY = this.getY() + (this.getHeight() - 16) / 2;

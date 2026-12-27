@@ -55,6 +55,25 @@ public final class ClientConfigBridge {
 		return CLIENT_CONFIG.isEnabled();
 	}
 
+	/** Client-local preference for action-bar toggle reminders on F7-F10 shortcuts. */
+	public static boolean isShortcutNotifyEnabled() {
+		return CLIENT_CONFIG.isShortcutNotifyEnabled();
+	}
+
+	/**
+	 * Updates the local shortcut reminder preference and persists it safely:
+	 * authorized players write the full config; read-only players patch ONLY {@code "shortcut_notify"}
+	 * on disk so no unauthorized in-memory config changes can ever be persisted.
+	 */
+	public static void setShortcutNotifyEnabled(boolean enabled) {
+		CLIENT_CONFIG.setShortcutNotifyEnabled(enabled);
+		if (isClientAuthorized()) {
+			DreamsConfigStorage.save(CLIENT_CONFIG);
+		} else {
+			DreamsConfigStorage.saveShortcutNotifyOnly(enabled);
+		}
+	}
+
 	public static String getAuthDisplayName() {
 		return authDisplayName;
 	}

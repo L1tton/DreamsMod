@@ -37,7 +37,7 @@ public final class DreamShortcutActions {
 		ClientConfigBridge.saveAndSyncToServer();
 
 		String value = spec.formatNumber(((Number) next).doubleValue());
-		sendStatus(client,
+		sendToggleReminder(client,
 			switchingToDream ? "新型空气动力学鞘翅：Dream 参数 " + value : "新型空气动力学鞘翅：无参数 " + value,
 			switchingToDream ? ChatFormatting.GREEN : ChatFormatting.GRAY);
 	}
@@ -50,7 +50,7 @@ public final class DreamShortcutActions {
 		boolean enabled = !cfg.getBool("aim_on");
 		cfg.setBool("aim_on", enabled);
 		ClientConfigBridge.saveAndSyncToServer();
-		sendStatus(client, enabled ? "瞄准辅助：开启" : "瞄准辅助：关闭",
+		sendToggleReminder(client, enabled ? "瞄准辅助：开启" : "瞄准辅助：关闭",
 			enabled ? ChatFormatting.GREEN : ChatFormatting.GRAY);
 	}
 
@@ -62,11 +62,15 @@ public final class DreamShortcutActions {
 		boolean enabled = !cfg.getBool("edge_jump");
 		cfg.setBool("edge_jump", enabled);
 		ClientConfigBridge.saveAndSyncToServer();
-		sendStatus(client, enabled ? "方块最边缘自动起跳：开启" : "方块最边缘自动起跳：关闭",
+		sendToggleReminder(client, enabled ? "方块最边缘自动起跳：开启" : "方块最边缘自动起跳：关闭",
 			enabled ? ChatFormatting.GREEN : ChatFormatting.GRAY);
 	}
 
 	public static void toggleModEnabled(Minecraft client) {
+		toggleModEnabled(client, true);
+	}
+
+	public static void toggleModEnabled(Minecraft client, boolean showReminder) {
 		if (!requireEditable(client)) {
 			return;
 		}
@@ -74,9 +78,11 @@ public final class DreamShortcutActions {
 		boolean enabled = !cfg.isEnabled();
 		cfg.setEnabled(enabled);
 		ClientConfigBridge.saveAndSyncToServer();
-		sendStatus(client,
-			enabled ? "DreamsMod 功能：已启用" : "DreamsMod 功能：已关闭",
-			enabled ? ChatFormatting.GREEN : ChatFormatting.GOLD);
+		if (showReminder) {
+			sendToggleReminder(client,
+				enabled ? "DreamsMod 功能：已启用" : "DreamsMod 功能：已关闭",
+				enabled ? ChatFormatting.GREEN : ChatFormatting.GOLD);
+		}
 	}
 
 	/**
@@ -88,7 +94,7 @@ public final class DreamShortcutActions {
 			return true;
 		}
 		DreamsModClientNetworking.closeAnyDreamsScreen(client);
-		sendStatus(client, "[DreamsMod] 当前服务端未安装 DreamsMod，客户端已拒绝唤醒", ChatFormatting.RED);
+		sendSecurityStatus(client, "[DreamsMod] 当前服务端未安装 DreamsMod，客户端已拒绝唤醒", ChatFormatting.RED);
 		return false;
 	}
 
@@ -99,11 +105,29 @@ public final class DreamShortcutActions {
 		if (ClientConfigBridge.isClientAuthorized()) {
 			return true;
 		}
-		sendStatus(client, "[DreamsMod] 未获服务端 /dreamsmod target 授权，仅 Dream 目标玩家可用", ChatFormatting.GOLD);
+		sendSecurityStatus(client, "[DreamsMod] 未获服务端 /dreamsmod target 授权，仅 Dream 目标玩家可用", ChatFormatting.GOLD);
 		return false;
 	}
 
-	private static void sendStatus(Minecraft client, String text, ChatFormatting color) {
+	/**
+	 * Action-bar reminder for F7-F10 feature toggles; suppressed when {@code shortcut_notify} is off
+	 * so players can silently toggle features without leaving on-screen overlay traces.
+	 */
+	private static void sendToggleReminder(Minecraft client, String text, ChatFormatting color) {
+		if (!ClientConfigBridge.isShortcutNotifyEnabled()) {
+			return;
+		}
+		sendOverlay(client, text, color);
+	}
+
+	/**
+	 * Security / authorization refusal notice; ALWAYS shown regardless of {@code shortcut_notify}.
+	 */
+	private static void sendSecurityStatus(Minecraft client, String text, ChatFormatting color) {
+		sendOverlay(client, text, color);
+	}
+
+	private static void sendOverlay(Minecraft client, String text, ChatFormatting color) {
 		if (client != null && client.player != null) {
 			client.player.sendOverlayMessage(Component.literal(text).withStyle(color));
 		}

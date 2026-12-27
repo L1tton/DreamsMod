@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
@@ -68,15 +69,24 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 		}
 		this.panelLeft = (this.width - this.panelWidth) / 2;
 
-		// Top bar: [< 主面板] + module icon/title + right real-time search box
+		// Top bar: [< 主面板] + module icon/title + right [search box] + 3px + [18x18 pixel gear]
 		this.addRenderableWidget(new DreamStoneButton(
 			this.panelLeft, 5, 58, 18, "< 主面板", this::returnToHub
 		));
 
-		int searchW = Math.min(180, Math.max(100, this.panelWidth / 3));
+		int gearX = this.panelLeft + this.panelWidth - 18;
+		DreamStoneButton gearBtn = this.addRenderableWidget(
+			new DreamStoneButton(gearX, 5, 18, 18, Component.empty(), this::openSettings)
+				.withIcon(DreamUiStyle::drawGearIcon)
+		);
+		gearBtn.setTooltip(Tooltip.create(Component.literal("模组设置 (快捷键 / 常规设置)")));
+
+		int titleMinRight = this.panelLeft + 84 + this.font.width(this.module.title()) + 8;
+		int maxSearchW = Math.max(64, gearX - 3 - titleMinRight);
+		int searchW = Math.min(Math.min(180, maxSearchW), Math.max(64, this.panelWidth / 3));
 		this.searchBox = this.addRenderableWidget(new DreamEditBox(
 			this.font,
-			this.panelLeft + this.panelWidth - searchW,
+			gearX - 3 - searchW,
 			5,
 			searchW,
 			18,
@@ -121,16 +131,14 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 		));
 		this.populateOptionEntries(false);
 
-		// Bottom bar: module [Dream 的设置/推荐] beside the right-aligned footer legend + right-aligned actions.
+		// Bottom bar: module [Dream 的设置/推荐] beside the right-aligned footer legend + right-aligned [恢复默认] / [完成].
 		// The Dream button and legend edge use shared window-only anchors so they never move between columns.
 		int gap = DreamUiStyle.FOOTER_ACTION_GAP;
 		int doneW = DreamUiStyle.FOOTER_DONE_WIDTH;
 		int resetW = DreamUiStyle.FOOTER_RESET_WIDTH;
-		int settingsW = DreamUiStyle.FOOTER_SETTINGS_WIDTH;
 		int dreamW = DreamUiStyle.FOOTER_DREAM_BUTTON_WIDTH;
 		int doneX = this.panelLeft + this.panelWidth - doneW;
-		int settingsX = doneX - gap - settingsW;
-		int resetX = settingsX - gap - resetW;
+		int resetX = doneX - gap - resetW;
 		int dreamX = DreamUiStyle.footerDreamButtonX(this.width);
 
 		String dreamLabel = this.module.pillar() == Pillar.EVIDENCE ? "Dream 推荐" : "Dream 的设置";
@@ -141,9 +149,6 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 		);
 		this.moduleResetBtn = this.addRenderableWidget(
 			new DreamStoneButton(resetX, footerTop, resetW, 20, "恢复默认", () -> applyModulePreset(false))
-		);
-		this.addRenderableWidget(
-			new DreamStoneButton(settingsX, footerTop, settingsW, 20, "设置", this::openSettings)
 		);
 		this.addRenderableWidget(
 			new DreamStoneButton(doneX, footerTop, doneW, 20, "完成", this::returnToHub)
@@ -346,9 +351,11 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 		// Module icon & title beside [< 主面板]
 		int iconX = this.panelLeft + 64;
 		DreamUiStyle.drawModuleIcon(graphics, this.module, iconX, 6);
+		int maxTitleW = Math.max(24, this.searchBox.getX() - (iconX + 20) - 6);
+		String trimmedTitle = DreamUiStyle.trimToWidth(this.font, this.module.title(), maxTitleW);
 		graphics.text(
 			this.font,
-			Component.literal(this.module.title()).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
+			Component.literal(trimmedTitle).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
 			iconX + 20,
 			10,
 			DreamUiStyle.TEXT_WHITE,

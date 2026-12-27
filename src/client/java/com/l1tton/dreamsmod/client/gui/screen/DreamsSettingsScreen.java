@@ -53,11 +53,16 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 	private int shortcutRowHeight;
 	private int bindingButtonX;
 	private int bindingButtonWidth;
+	private int generalRowHeight;
+	private int generalRow1Y;
+	private int generalRow2Y;
+	private int generalButtonX;
 
 	private final Map<KeyMapping, DreamStoneButton> shortcutButtons = new LinkedHashMap<>();
 	private final Map<KeyMapping, KeyConflictAnalyzer.AnalysisResult> conflictCache = new LinkedHashMap<>();
 	private @Nullable DreamStoneButton resetAllKeysBtn;
 	private @Nullable DreamStoneButton masterToggleBtn;
+	private @Nullable DreamStoneButton shortcutNotifyBtn;
 	private @Nullable KeyMapping selectedKey;
 
 	private static final int SUBTEXT_RED = 0xFFFFAAAA;
@@ -83,6 +88,7 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 		this.shortcutButtons.clear();
 		this.resetAllKeysBtn = null;
 		this.masterToggleBtn = null;
+		this.shortcutNotifyBtn = null;
 
 		this.panelWidth = Math.min(this.width - 14, 620);
 		if (this.panelWidth < 340) {
@@ -155,24 +161,42 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 	}
 
 	private void initGeneralTab() {
-		int buttonW = Math.min(158, Math.max(110, this.panelWidth / 3));
-		int rowY = this.contentTop + 16;
+		int buttonW = Math.min(136, Math.max(96, this.panelWidth / 4));
+		this.generalRowHeight = this.contentHeight >= 180 ? 34 : 28;
+		this.generalRow1Y = this.contentTop + 8;
+		this.generalRow2Y = this.generalRow1Y + this.generalRowHeight + 4;
+		this.generalButtonX = this.panelLeft + this.panelWidth - buttonW - 14;
+		int btnOffsetY = (this.generalRowHeight - 20) / 2;
+
 		this.masterToggleBtn = this.addRenderableWidget(new DreamStoneButton(
-			this.panelLeft + this.panelWidth - buttonW - 16,
-			rowY,
+			this.generalButtonX,
+			this.generalRow1Y + btnOffsetY,
 			buttonW,
 			20,
 			Component.empty(),
 			() -> {
 				if (DreamUiStyle.isReadOnlyLocked()) {
-					this.refreshGeneralWidget();
+					this.refreshGeneralWidgets();
 					return;
 				}
-				DreamShortcutActions.toggleModEnabled(this.minecraft);
-				this.refreshGeneralWidget();
+				DreamShortcutActions.toggleModEnabled(this.minecraft, false);
+				this.refreshGeneralWidgets();
 			}
 		));
-		this.refreshGeneralWidget();
+
+		this.shortcutNotifyBtn = this.addRenderableWidget(new DreamStoneButton(
+			this.generalButtonX,
+			this.generalRow2Y + btnOffsetY,
+			buttonW,
+			20,
+			Component.empty(),
+			() -> {
+				ClientConfigBridge.setShortcutNotifyEnabled(!ClientConfigBridge.isShortcutNotifyEnabled());
+				this.refreshGeneralWidgets();
+			}
+		));
+
+		this.refreshGeneralWidgets();
 	}
 
 	private void switchTab(Tab tab) {
@@ -265,15 +289,20 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 		}
 	}
 
-	private void refreshGeneralWidget() {
-		if (this.masterToggleBtn == null) {
-			return;
+	private void refreshGeneralWidgets() {
+		if (this.masterToggleBtn != null) {
+			boolean locked = DreamUiStyle.isReadOnlyLocked();
+			boolean enabled = ClientConfigBridge.isModEnabled();
+			this.masterToggleBtn.active = !locked;
+			this.masterToggleBtn.setMessage(Component.literal(locked ? "未授权 (已锁定)" : (enabled ? "已启用" : "已关闭")));
+			this.masterToggleBtn.setTheme(!locked && enabled ? DreamStoneButton.Theme.DREAM : DreamStoneButton.Theme.NORMAL);
 		}
-		boolean locked = DreamUiStyle.isReadOnlyLocked();
-		boolean enabled = ClientConfigBridge.isModEnabled();
-		this.masterToggleBtn.active = !locked;
-		this.masterToggleBtn.setMessage(Component.literal(locked ? "未授权 (已锁定)" : (enabled ? "已启用" : "已关闭")));
-		this.masterToggleBtn.setTheme(!locked && enabled ? DreamStoneButton.Theme.DREAM : DreamStoneButton.Theme.NORMAL);
+		if (this.shortcutNotifyBtn != null) {
+			boolean notify = ClientConfigBridge.isShortcutNotifyEnabled();
+			this.shortcutNotifyBtn.active = true;
+			this.shortcutNotifyBtn.setMessage(Component.literal(notify ? "已开启" : "已关闭"));
+			this.shortcutNotifyBtn.setTheme(notify ? DreamStoneButton.Theme.DREAM : DreamStoneButton.Theme.NORMAL);
+		}
 	}
 
 	@Override
@@ -334,7 +363,7 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 			DreamUiStyle.TEXT_WHITE,
 			true
 		);
-		String headerHint = this.activeTab == Tab.SHORTCUTS ? "快捷键与原版游戏设置互通" : "独立功能总开关";
+		String headerHint = this.activeTab == Tab.SHORTCUTS ? "快捷键与原版游戏设置互通" : "功能总开关与提醒偏好";
 		int hintW = this.font.width(headerHint);
 		graphics.text(
 			this.font, headerHint, this.panelLeft + this.panelWidth - hintW, 10, DreamUiStyle.TEXT_GRAY, true
@@ -353,7 +382,7 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 		graphics.fill(0, footerBarY, this.width, footerBarY + 1, DreamUiStyle.DIVIDER_GREEN);
 		String footerHint = this.activeTab == Tab.SHORTCUTS
 			? "修改即时保存 · 支持键盘与鼠标按键"
-			: "关闭总开关不会修改、清空或重置任何参数";
+			: "关闭总开关不会修改参数 · 提醒偏好即时保存";
 		int footerRightLimit = this.activeTab == Tab.SHORTCUTS && this.resetAllKeysBtn != null
 			? this.resetAllKeysBtn.getX() - 6
 			: this.panelLeft + this.panelWidth - DreamUiStyle.FOOTER_DONE_WIDTH - 6;
@@ -507,19 +536,61 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 	}
 
 	private void extractGeneralTab(GuiGraphicsExtractor graphics) {
-		int rowY = this.contentTop + 18;
+		int textX = this.panelLeft + 14;
+		int maxLabelW = Math.max(60, this.generalButtonX - textX - 10);
+		boolean spacious = this.generalRowHeight >= 32;
+		int titleOffY = spacious ? 4 : 3;
+		int descOffY = spacious ? 16 : 14;
+
+		// Row 1: DreamsMod Master Switch
 		graphics.text(
 			this.font,
 			Component.literal("DreamsMod 功能总开关").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
-			this.panelLeft + 16,
-			rowY + 6,
+			textX,
+			this.generalRow1Y + titleOffY,
 			DreamUiStyle.TEXT_WHITE,
+			true
+		);
+		graphics.text(
+			this.font,
+			DreamUiStyle.trimToWidth(this.font, "暂停/恢复全部参数与证据隐藏效果，不改动已保存参数", maxLabelW),
+			textX,
+			this.generalRow1Y + descOffY,
+			DreamUiStyle.TEXT_GRAY,
+			true
+		);
+
+		// Subtle divider between Row 1 and Row 2
+		graphics.fill(
+			this.panelLeft + 10,
+			this.generalRow2Y - 2,
+			this.panelLeft + this.panelWidth - 10,
+			this.generalRow2Y - 1,
+			0x3355FF55
+		);
+
+		// Row 2: Shortcut Toggle Reminder Switch
+		graphics.text(
+			this.font,
+			Component.literal("快捷键切换提醒").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
+			textX,
+			this.generalRow2Y + titleOffY,
+			DreamUiStyle.TEXT_WHITE,
+			true
+		);
+		graphics.text(
+			this.font,
+			DreamUiStyle.trimToWidth(this.font, "按快捷键切换功能时在动作栏显示状态提醒；关闭后静默无痕切换", maxLabelW),
+			textX,
+			this.generalRow2Y + descOffY,
+			DreamUiStyle.TEXT_GRAY,
 			true
 		);
 
 		boolean locked = DreamUiStyle.isReadOnlyLocked();
 		boolean enabled = ClientConfigBridge.isModEnabled();
 		boolean active = ClientConfigBridge.isFunctionalityEnabled();
+		boolean notify = ClientConfigBridge.isShortcutNotifyEnabled();
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
 		String state = active
 			? "生效中"
@@ -527,45 +598,57 @@ public class DreamsSettingsScreen extends DreamsBaseScreen {
 		String[] infoLines = {
 			"总开关状态：" + (locked ? "已锁定（仅 target 玩家可切换）" : (enabled ? "已启用" : "已关闭")),
 			"当前生效状态：" + state,
-			"已配置的参数修改：" + (locked ? "0 项生效（未授权）" : (cfg.countModifiedGlobal() + " 项")),
-			"已配置的战利品表覆盖：" + (locked ? "0 张生效（未授权）" : (cfg.countModifiedLootTables() + " 张")),
-			"关闭总开关时，以上参数与预设匹配状态全部保持不变。",
-			"再次启用后，DreamsMod 会继续使用关闭前的现有设置。"
+			"快捷键切换提醒：" + (notify ? "已开启（动作栏显示提示）" : "已关闭（静默无痕切换）"),
+			"已配置修改：" + (locked
+				? "0 项生效（未授权）"
+				: (cfg.countModifiedGlobal() + " 项参数 · " + cfg.countModifiedLootTables() + " 张战利品表")),
+			"关闭总开关不会修改、清空或重置任何已保存参数。"
 		};
+
 		int infoX = this.panelLeft + 12;
-		int infoY = this.contentTop + 50;
+		int infoY = this.generalRow2Y + this.generalRowHeight + 6;
 		int infoW = this.panelWidth - 24;
-		int infoH = Math.min(this.contentHeight - 58, 16 + infoLines.length * 13);
-		graphics.fill(infoX, infoY, infoX + infoW, infoY + infoH, 0x66101410);
-		graphics.outline(infoX, infoY, infoW, infoH, DreamUiStyle.DIVIDER_GREEN);
-		int lineY = infoY + 8;
-		for (int i = 0; i < infoLines.length; i++) {
-			int color;
-			if (i == 0) {
-				color = locked ? DreamUiStyle.TEXT_GOLD : (enabled ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GOLD);
-			} else if (i == 1) {
-				color = active ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GOLD;
-			} else if (i == infoLines.length - 2) {
-				color = DreamUiStyle.TEXT_GOLD;
-			} else {
-				color = DreamUiStyle.TEXT_WHITE;
+		int maxInfoH = (this.contentTop + this.contentHeight - 18) - infoY;
+		if (maxInfoH >= 24) {
+			int lineStep = maxInfoH >= 80 ? 13 : 11;
+			int infoH = Math.min(maxInfoH, 12 + infoLines.length * lineStep);
+			graphics.fill(infoX, infoY, infoX + infoW, infoY + infoH, 0x66101410);
+			graphics.outline(infoX, infoY, infoW, infoH, DreamUiStyle.DIVIDER_GREEN);
+			int lineY = infoY + 6;
+			for (int i = 0; i < infoLines.length; i++) {
+				int ly = lineY + i * lineStep;
+				if (ly + 8 > infoY + infoH - 3) {
+					break;
+				}
+				int color;
+				if (i == 0) {
+					color = locked ? DreamUiStyle.TEXT_GOLD : (enabled ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GOLD);
+				} else if (i == 1) {
+					color = active ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GOLD;
+				} else if (i == 2) {
+					color = notify ? DreamUiStyle.TEXT_GREEN : DreamUiStyle.TEXT_GOLD;
+				} else if (i == infoLines.length - 1) {
+					color = DreamUiStyle.TEXT_GOLD;
+				} else {
+					color = DreamUiStyle.TEXT_WHITE;
+				}
+				graphics.text(
+					this.font,
+					DreamUiStyle.trimToWidth(this.font, infoLines[i], infoW - 16),
+					infoX + 8,
+					ly,
+					color,
+					true
+				);
 			}
-			graphics.text(
-				this.font,
-				DreamUiStyle.trimToWidth(this.font, infoLines[i], infoW - 16),
-				infoX + 8,
-				lineY + i * 13,
-				color,
-				true
-			);
 		}
 
-		String hotkeyHint = "可在左侧「快捷键」页为“关闭 / 启用 DreamsMod 功能”绑定快捷键。";
+		String hotkeyHint = "可在左侧「快捷键」页绑定功能快捷键；安全拒绝提示始终保留不受静默开关屏蔽。";
 		graphics.centeredText(
 			this.font,
-			hotkeyHint,
+			DreamUiStyle.trimToWidth(this.font, hotkeyHint, this.panelWidth - 16),
 			this.panelLeft + this.panelWidth / 2,
-			this.contentTop + this.contentHeight - 14,
+			this.contentTop + this.contentHeight - 13,
 			DreamUiStyle.TEXT_GRAY
 		);
 	}

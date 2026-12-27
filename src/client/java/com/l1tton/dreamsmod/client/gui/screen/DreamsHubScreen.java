@@ -12,17 +12,20 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 /**
  * Layer 1: Litematica-style dual-column Hub panel.
+ * Header: Left brand/version, right auth status badge + 18x18 pixel gear settings button.
  * Left column: Pillar.PARAMS (5 modules) + pillar [Dream 的设置] / [恢复默认].
  * Right column: Pillar.EVIDENCE (6 modules) + pillar [Dream 推荐] / [恢复默认].
- * Footer: Right-aligned global modified counter + adjacent [Dream 的设置] + right-aligned [恢复默认] / [设置] / [完成].
+ * Footer: Right-aligned global modified counter + adjacent [Dream 的设置] + right-aligned [恢复默认] / [完成].
  */
 public class DreamsHubScreen extends DreamsBaseScreen {
 	private int panelLeft;
 	private int panelWidth;
+	private int gearButtonX;
 	private int colWidth;
 	private int colGap;
 	private int columnsTop;
@@ -51,8 +54,18 @@ public class DreamsHubScreen extends DreamsBaseScreen {
 			this.panelWidth = Math.max(240, this.width - 8);
 		}
 		this.panelLeft = (this.width - this.panelWidth) / 2;
+		this.gearButtonX = this.panelLeft + this.panelWidth - 18;
 		this.colGap = 12;
 		this.colWidth = (this.panelWidth - this.colGap) / 2;
+
+		// Top-right 18x18 pixel gear button opening Mod Settings
+		DreamStoneButton gearBtn = this.addRenderableWidget(
+			new DreamStoneButton(
+				this.gearButtonX, 5, 18, 18, Component.empty(),
+				() -> this.minecraft.gui.setScreen(new DreamsSettingsScreen(DreamsHubScreen::new))
+			).withIcon(DreamUiStyle::drawGearIcon)
+		);
+		gearBtn.setTooltip(Tooltip.create(Component.literal("模组设置 (快捷键 / 常规设置)")));
 
 		int topOffset = this.lockedLayout ? 54 : 34;
 		int footerTop = this.height - 28;
@@ -119,16 +132,14 @@ public class DreamsHubScreen extends DreamsBaseScreen {
 			this.moduleButtons.put(mod.id(), btn);
 		}
 
-		// Footer buttons: left-third global [Dream 的设置]; right-aligned [恢复默认], [设置], [完成].
+		// Footer buttons: left-third global [Dream 的设置]; right-aligned [恢复默认], [完成].
 		// Dream button x is shared with every column screen so it stays fixed when navigating.
 		int gap = DreamUiStyle.FOOTER_ACTION_GAP;
 		int doneW = DreamUiStyle.FOOTER_DONE_WIDTH;
 		int globalResetW = DreamUiStyle.FOOTER_RESET_WIDTH;
-		int settingsW = DreamUiStyle.FOOTER_SETTINGS_WIDTH;
 		int globalDreamW = DreamUiStyle.FOOTER_DREAM_BUTTON_WIDTH;
 		int doneX = this.panelLeft + this.panelWidth - doneW;
-		int settingsX = doneX - gap - settingsW;
-		int globalResetX = settingsX - gap - globalResetW;
+		int globalResetX = doneX - gap - globalResetW;
 		int globalDreamX = DreamUiStyle.footerDreamButtonX(this.width);
 
 		this.globalDreamBtn = this.addRenderableWidget(
@@ -138,10 +149,6 @@ public class DreamsHubScreen extends DreamsBaseScreen {
 		);
 		this.globalResetBtn = this.addRenderableWidget(
 			new DreamStoneButton(globalResetX, footerTop, globalResetW, 20, "恢复默认", () -> applyGlobalAction(false))
-		);
-		this.addRenderableWidget(
-			new DreamStoneButton(settingsX, footerTop, settingsW, 20, "设置",
-				() -> this.minecraft.gui.setScreen(new DreamsSettingsScreen(DreamsHubScreen::new)))
 		);
 		this.addRenderableWidget(
 			new DreamStoneButton(doneX, footerTop, doneW, 20, "完成", this::onClose)
@@ -224,12 +231,17 @@ public class DreamsHubScreen extends DreamsBaseScreen {
 		Component titleText = Component.literal("DreamsMod").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
 		graphics.text(this.font, titleText, this.panelLeft + 22, 10, DreamUiStyle.TEXT_GREEN, true);
 		String verStr = "v" + DreamUiStyle.getModVersion() + " (MC 26.4)";
-		graphics.text(this.font, verStr, this.panelLeft + 26 + this.font.width(titleText), 10, DreamUiStyle.TEXT_GRAY, true);
+		int verX = this.panelLeft + 26 + this.font.width(titleText);
+		graphics.text(this.font, verStr, verX, 10, DreamUiStyle.TEXT_GRAY, true);
 
-		// Right: 3-state multiplayer authorization badge
-		String authBadge = DreamUiStyle.getAuthBadgeText();
-		int badgeW = this.font.width(authBadge);
-		graphics.text(this.font, authBadge, this.panelLeft + this.panelWidth - badgeW, 10, DreamUiStyle.getAuthBadgeColor(), true);
+		// Right: authorization badge positioned cleanly left of the 18x18 gear button (with narrow-window trim)
+		int badgeRightX = this.gearButtonX - 6;
+		int maxBadgeW = Math.max(0, badgeRightX - (verX + this.font.width(verStr) + 8));
+		if (maxBadgeW >= 24) {
+			String authBadge = DreamUiStyle.trimToWidth(this.font, DreamUiStyle.getAuthBadgeText(), maxBadgeW);
+			int badgeW = this.font.width(authBadge);
+			graphics.text(this.font, authBadge, badgeRightX - badgeW, 10, DreamUiStyle.getAuthBadgeColor(), true);
+		}
 
 		// Optional gold read-only lock banner
 		if (this.lockedLayout) {

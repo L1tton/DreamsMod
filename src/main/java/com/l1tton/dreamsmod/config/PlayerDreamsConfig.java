@@ -37,6 +37,11 @@ public final class PlayerDreamsConfig {
 	 * DreamsMod pauses all feature hooks without touching any stored parameter.
 	 */
 	private volatile boolean enabled = true;
+	/**
+	 * Client-local preference for action-bar toggle reminders when pressing F7-F10 shortcuts.
+	 * Independent from {@link OptionRegistry}, presets/resets, modified counters, and C2S sync.
+	 */
+	private volatile boolean shortcutNotify = true;
 	private final ConcurrentHashMap<String, Object> values = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Identifier, LootTableOverride> lootOverrides = new ConcurrentHashMap<>();
 
@@ -60,6 +65,7 @@ public final class PlayerDreamsConfig {
 	public PlayerDreamsConfig copy() {
 		PlayerDreamsConfig clone = new PlayerDreamsConfig();
 		clone.enabled = this.enabled;
+		clone.shortcutNotify = this.shortcutNotify;
 		clone.values.putAll(this.values);
 		clone.lootOverrides.putAll(this.lootOverrides);
 		return clone;
@@ -68,6 +74,7 @@ public final class PlayerDreamsConfig {
 	public void copyFrom(PlayerDreamsConfig other) {
 		checkWritable();
 		this.enabled = other.enabled;
+		this.shortcutNotify = other.shortcutNotify;
 		this.values.clear();
 		for (OptionSpec spec : OptionRegistry.allOptions()) {
 			Object raw = other.values.get(spec.id());
@@ -91,6 +98,15 @@ public final class PlayerDreamsConfig {
 	public void setEnabled(boolean enabled) {
 		checkWritable();
 		this.enabled = enabled;
+	}
+
+	public boolean isShortcutNotifyEnabled() {
+		return this.shortcutNotify;
+	}
+
+	public void setShortcutNotifyEnabled(boolean shortcutNotify) {
+		checkWritable();
+		this.shortcutNotify = shortcutNotify;
 	}
 
 	// =========================================================================
@@ -411,6 +427,7 @@ public final class PlayerDreamsConfig {
 		JsonObject root = new JsonObject();
 		root.addProperty("schemaVersion", 1);
 		root.addProperty("enabled", this.enabled);
+		root.addProperty("shortcut_notify", this.shortcutNotify);
 
 		JsonObject optsObj = new JsonObject();
 		for (OptionSpec spec : OptionRegistry.allOptions()) {
@@ -490,6 +507,13 @@ public final class PlayerDreamsConfig {
 				cfg.setEnabled(root.get("enabled").getAsBoolean());
 			} catch (Exception ignored) {
 				// Keep functionality enabled when the master switch field is malformed.
+			}
+		}
+		if (root.has("shortcut_notify") && root.get("shortcut_notify").isJsonPrimitive()) {
+			try {
+				cfg.setShortcutNotifyEnabled(root.get("shortcut_notify").getAsBoolean());
+			} catch (Exception ignored) {
+				// Keep shortcut reminder enabled when the preference field is malformed.
 			}
 		}
 		if (root.has("options") && root.get("options").isJsonObject()) {

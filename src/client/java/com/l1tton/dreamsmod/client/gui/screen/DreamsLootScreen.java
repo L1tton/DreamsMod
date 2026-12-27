@@ -29,6 +29,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.input.CharacterEvent;
@@ -100,13 +101,22 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 		}
 		this.panelLeft = (this.width - this.panelWidth) / 2;
 
-		// Top bar: [< 主面板] + icon/title + right loot table search box
+		// Top bar: [< 主面板] + icon/title + right [loot search box] + 3px + [18x18 pixel gear]
 		this.addRenderableWidget(new DreamStoneButton(this.panelLeft, 5, 58, 18, "< 主面板", this::returnToHub));
 
-		int searchW = Math.min(200, Math.max(110, this.panelWidth / 3));
+		int gearX = this.panelLeft + this.panelWidth - 18;
+		DreamStoneButton gearBtn = this.addRenderableWidget(
+			new DreamStoneButton(gearX, 5, 18, 18, Component.empty(), this::openSettings)
+				.withIcon(DreamUiStyle::drawGearIcon)
+		);
+		gearBtn.setTooltip(Tooltip.create(Component.literal("模组设置 (快捷键 / 常规设置)")));
+
+		int titleMinRight = this.panelLeft + 84 + this.font.width("战利品表修改") + 8;
+		int maxSearchW = Math.max(72, gearX - 3 - titleMinRight);
+		int searchW = Math.min(Math.min(196, maxSearchW), Math.max(72, this.panelWidth / 3));
 		this.tableSearchBox = this.addRenderableWidget(new DreamEditBox(
 			this.font,
-			this.panelLeft + this.panelWidth - searchW,
+			gearX - 3 - searchW,
 			5,
 			searchW,
 			18,
@@ -205,16 +215,14 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 			this.minecraft, this.rightPaneX + 2, this.detailListTop, this.rightPaneW - 4, this.detailListHeight, 24
 		).withDrawFrame(false));
 
-		// Footer buttons: module [Dream 的设置] beside the right-aligned legend + right-aligned actions.
+		// Footer buttons: module [Dream 的设置] beside the right-aligned legend + right-aligned [恢复默认] / [完成].
 		// Shared window-only anchors keep the legend edge and button fixed across every column.
 		int gap = DreamUiStyle.FOOTER_ACTION_GAP;
 		int doneW = DreamUiStyle.FOOTER_DONE_WIDTH;
 		int resetW = DreamUiStyle.FOOTER_RESET_WIDTH;
-		int settingsW = DreamUiStyle.FOOTER_SETTINGS_WIDTH;
 		int dreamW = DreamUiStyle.FOOTER_DREAM_BUTTON_WIDTH;
 		int doneX = this.panelLeft + this.panelWidth - doneW;
-		int settingsX = doneX - gap - settingsW;
-		int resetX = settingsX - gap - resetW;
+		int resetX = doneX - gap - resetW;
 		int dreamX = DreamUiStyle.footerDreamButtonX(this.width);
 
 		this.moduleDreamBtn = this.addRenderableWidget(
@@ -242,9 +250,6 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 				this.rebuildDetailList(false);
 				this.refreshHeaderAndFooterStates();
 			})
-		);
-		this.addRenderableWidget(
-			new DreamStoneButton(settingsX, footerTop, settingsW, 20, "设置", this::openSettings)
 		);
 		this.addRenderableWidget(new DreamStoneButton(doneX, footerTop, doneW, 20, "完成", this::returnToHub));
 
@@ -721,9 +726,11 @@ public class DreamsLootScreen extends DreamsBaseScreen {
 		if (lootMod != null) {
 			DreamUiStyle.drawModuleIcon(graphics, lootMod, iconX, 6);
 		}
+		int maxLootTitleW = Math.max(24, this.tableSearchBox.getX() - (iconX + 20) - 6);
+		String trimmedLootTitle = DreamUiStyle.trimToWidth(this.font, "战利品表修改", maxLootTitleW);
 		graphics.text(
 			this.font,
-			Component.literal("战利品表修改").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
+			Component.literal(trimmedLootTitle).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
 			iconX + 20,
 			10,
 			DreamUiStyle.TEXT_WHITE,
