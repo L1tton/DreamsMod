@@ -2,6 +2,8 @@
 
 面向 **Minecraft Java 26.4 (Fabric)** 的可自定义参数与预设模组。
 
+当前正式版：**`1.0.0`**（[GitHub Release v1.0.0](https://github.com/L1tton/DreamsMod/releases/tag/v1.0.0)）。
+
 ## 免责声明
 
 > **先说结论**：本模组既不是针对特定创作者的事实定性报告，也不是对任何历史后台配置的一比一档案还原；**更准确地说**，这是一个以社区整活为核心导向、在游戏机制边界内 **尽可能复刻「Dream 式对局体感与节目效果」** 的非官方娱乐向模组。
@@ -14,6 +16,7 @@
 
 | 项目 | 版本 |
 | :--- | :--- |
+| DreamsMod | `1.0.0` |
 | Minecraft | `26.4` |
 | Fabric Loader | `0.20.1` |
 | Fabric API | `0.169.4+26.4` |
@@ -56,8 +59,10 @@ DreamsMod/
 ```powershell
 # Windows PowerShell 示例
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-26.0.2"
-.\gradlew.bat build
+.\gradlew.bat clean build
 ```
+
+正式版构建产物为 `build/libs/dreamsmod-1.0.0.jar`（模组安装包）与 `build/libs/dreamsmod-1.0.0-sources.jar`（源码包）；版本号统一由 `gradle.properties` 中的 `version=1.0.0` 提供。更新记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 启动开发客户端：
 

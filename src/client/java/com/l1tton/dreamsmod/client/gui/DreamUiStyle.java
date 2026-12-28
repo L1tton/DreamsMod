@@ -107,7 +107,7 @@ public final class DreamUiStyle {
 	private static final String MOD_VERSION = FabricLoader.getInstance()
 		.getModContainer(DreamsMod.MOD_ID)
 		.map(c -> c.getMetadata().getVersion().getFriendlyString())
-		.orElse("0.1.0");
+		.orElse("1.0.0");
 
 	private DreamUiStyle() {
 	}
