@@ -1,0 +1,52 @@
+DreamsMod — GPL-3.0-only Compliance & Third-Party Asset Notice
+DreamsMod — GPL-3.0-only 许可声明与第三方资产边界说明
+================================================================================
+
+Copyright (C) 2026 L1tton
+Project Repository / 项目开源仓库：
+https://github.com/L1tton/DreamsMod
+
+[中文声明]
+
+1. 开源协议遵循声明（`GPL-3.0-only`）
+   本仓库中的源代码（`src/**`）、构建与配置文件、技术文档（`docs/*.md`、`README.md`、`CHANGELOG.md`）以及相关界面图标资源（如 `src/client/resources/assets/dreamsmod/textures/gui/sprites/icon/gear.png`，除第 3 条所列 Minecraft 原版派生素材外），均严格遵循 **GNU General Public License Version 3 only（`GPL-3.0-only`，仅限 GNU 通用公共许可证第 3 版）** 协议。许可证完整原文见根目录 `LICENSE` 文件。
+
+2. GPL-3.0 合规义务与不兼容封闭平台提示（§§ 6, 7, 8, 10）
+   任何复制、分发、修改或移植本项目的行为，均须严格履行 GPL-3.0 协议各项原生义务，包括但不限于：
+   - **完整提供对应源代码（§ 6）**：以目标码、安装包或打包形式分发本项目或其修改/移植版本时，必须按相同 `GPL-3.0-only` 协议向受让人完整提供对应源代码（Corresponding Source）及构建所需的安装信息；
+   - **保留署名声明、标明修改状态与禁止冒名背书（§ 7(b) / § 7(c) / § 7(e)）**：必须在所有副本中完整保留著作权声明（`Copyright (C) 2026 L1tton`）、本 `NOTICE` 声明及上游仓库地址（`https://github.com/L1tton/DreamsMod`）；任何修改版或移植版须显著标明修改状态与日期，不得冒充上游发布版本，亦不得未经书面许可使用项目作者名称（`L1tton`）或项目名称（`DreamsMod`）为衍生分发背书；
+   - **禁止闭源加密与不兼容封闭平台分发（§§ 6, 8, 10）**：任何闭源分发、加密打包（DRM）、剥夺受让人获取完整对应源代码或安装运行修改版权利、向受让人附加 GPL-3.0 之外的额外技术或法律限制，或将本项目及其衍生/移植版本上传至分发机制与 GPL-3.0 协议义务不相容的封闭平台（例如「网易我的世界中国版」组件/资源中心等封闭加密分发平台）的行为，均违反 **GPL-3.0 第 6 条与第 10 条**，并依据 **GPL-3.0 第 8 条** 自动终止其协议授权。
+
+3. Minecraft 原版派生素材排除声明
+   下列文件系基于 Minecraft 原版基础界面底纹改色派生或为离线界面演示内嵌的原版视觉素材，其底层像素与字体资产著作权归 **Mojang Studios / Microsoft** 所有，受《Minecraft 最终用户许可协议（Minecraft EULA）》与《Minecraft 使用指南（Minecraft Usage Guidelines）》约束，**不在本项目 GPL-3.0 协议的授权范围内**：
+   - 基于 Minecraft 原版界面组件底纹改色派生的 7 张九宫格精灵贴图：
+     * `src/client/resources/assets/dreamsmod/textures/gui/sprites/widget/button_dream.png`
+     * `src/client/resources/assets/dreamsmod/textures/gui/sprites/widget/button_dream_highlighted.png`
+     * `src/client/resources/assets/dreamsmod/textures/gui/sprites/widget/button_highlighted_green.png`
+     * `src/client/resources/assets/dreamsmod/textures/gui/sprites/widget/slider_handle_highlighted_green.png`
+     * `src/client/resources/assets/dreamsmod/textures/gui/sprites/widget/slider_highlighted_green.png`
+     * `src/client/resources/assets/dreamsmod/textures/gui/sprites/widget/text_field_highlighted_green.png`
+     * `src/client/resources/assets/dreamsmod/textures/gui/sprites/container/slot_selected_green.png`
+   - 早期离线交互原型 `docs/prototype/dreamsmod_ui_demo.html` 中内嵌的 Minecraft 原版像素字体、界面组件底纹与物品/方块图标。
+
+4. 非官方声明
+   NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. 本项目为非官方社区技术与娱乐向模组作品，与 Mojang Studios、Microsoft 或 Dream 本人及其团队均不存在任何官方关联、授权或背书。
+
+--------------------------------------------------------------------------------
+
+[English Notice]
+
+1. Open-Source License Statement (`GPL-3.0-only`)
+   The source code (`src/**`), build and configuration scripts, technical documentation (`docs/*.md`, `README.md`, `CHANGELOG.md`), and associated UI icon assets (such as `src/client/resources/assets/dreamsmod/textures/gui/sprites/icon/gear.png`, excluding the Minecraft vanilla-derived materials listed in Section 3) in this repository are governed strictly by the **GNU General Public License Version 3 only (`GPL-3.0-only`)** (`Copyright (C) 2026 L1tton`). See `LICENSE` for the full verbatim license text.
+
+2. GPL-3.0 Compliance Obligations & Incompatible Closed-Platform Notice (Sections 6, 7, 8, 10)
+   Any copying, conveyance, modification, or porting of this Program must comply in full with the terms of GPL-3.0, including without limitation:
+   - **Complete Corresponding Source (§ 6)**: Conveying this Program or any modified/ported work in object, JAR, or packaged form requires providing complete Corresponding Source and Installation Information to all recipients under the same `GPL-3.0-only` license;
+   - **Attribution, Modification Marking & Non-Endorsement (§ 7(b) / § 7(c) / § 7(e))**: All conveyed copies must preserve the copyright notice (`Copyright (C) 2026 L1tton`), this `NOTICE` file, and the upstream repository URL (`https://github.com/L1tton/DreamsMod`). Modified or ported versions must carry prominent notices stating that they were changed and the relevant date, must not misrepresent their origin as the upstream release, and may not use the author's name (`L1tton`) or the project name (`DreamsMod`) to endorse or promote derived distributions without prior written permission;
+   - **Incompatibility of Closed/DRM Platforms (§§ 6, 8, 10)**: Closed-source distribution, DRM/encrypted packaging, depriving recipients of complete Corresponding Source or the ability to install and run modified versions, imposing further technical or legal restrictions, or uploading this Program or any derivative/ported work to closed distribution platforms whose mechanisms are incompatible with GPL-3.0 obligations (such as the NetEase Minecraft China component/resource center) violates **GPL-3.0 Sections 6 and 10** and results in **automatic termination of rights under GPL-3.0 Section 8**.
+
+3. Exclusion of Minecraft Vanilla-Derived Materials
+   The 7 green-accented nine-slice GUI sprite textures listed above (`sprites/widget/*` and `sprites/container/slot_selected_green.png`) and the vanilla Minecraft pixel fonts, GUI widget textures, and item/block icons embedded in `docs/prototype/dreamsmod_ui_demo.html` are derived from base Minecraft assets copyrighted by **Mojang Studios / Microsoft**. They remain subject to the **Minecraft End User License Agreement (EULA)** and the **Minecraft Usage Guidelines**, and are **outside the scope of this project's GPL-3.0 license**.
+
+4. Non-Affiliation Disclaimer
+   NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. This project is an unofficial community mod and is not affiliated with, endorsed by, or associated with Mojang Studios, Microsoft, or Dream and his team.

@@ -68,7 +68,7 @@ jar {
 	inputs.property "projectName", projectName
 
 	from(fileTree(projectDir) {
-		include("LICENSE")
+		include("LICENSE", "NOTICE")
 	}) {
 		rename { "${it}_${projectName}" }
 	}
