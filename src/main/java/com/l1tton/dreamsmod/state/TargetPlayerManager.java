@@ -2,6 +2,7 @@ package com.l1tton.dreamsmod.state;
 
 import com.l1tton.dreamsmod.config.ClientConfigBridge;
 import com.l1tton.dreamsmod.config.PlayerDreamsConfig;
+import com.l1tton.dreamsmod.config.SmeltableItemCatalog;
 import com.l1tton.dreamsmod.config.loot.LootTableSummaryDto;
 import com.l1tton.dreamsmod.network.DreamsModNetworking;
 import com.mojang.authlib.GameProfile;
@@ -16,6 +17,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -231,7 +233,7 @@ public final class TargetPlayerManager {
 			ServerPlayer online = server.getPlayerList().getPlayer(uuid);
 			if (online != null) {
 				syncAuthStateToPlayer(server, online);
-				DreamsModNetworking.sendLootCatalog(online, List.of());
+				DreamsModNetworking.sendLootCatalog(online, List.of(), List.of());
 				notifyPlayerState(online);
 			}
 		}
@@ -250,7 +252,7 @@ public final class TargetPlayerManager {
 			ServerPlayer online = server.getPlayerList().getPlayer(uuid);
 			if (online != null) {
 				syncAuthStateToPlayer(server, online);
-				DreamsModNetworking.sendLootCatalog(online, List.of());
+				DreamsModNetworking.sendLootCatalog(online, List.of(), List.of());
 				notifyPlayerState(online);
 			}
 		}
@@ -473,27 +475,19 @@ public final class TargetPlayerManager {
 			return;
 		}
 		Function<MinecraftServer, List<LootTableSummaryDto>> provider = lootCatalogProvider;
-		if (provider == null) {
-			return;
-		}
-		List<LootTableSummaryDto> catalog = provider.apply(server);
-		if (catalog != null) {
-			DreamsModNetworking.sendLootCatalog(player, catalog);
-		}
+		List<LootTableSummaryDto> catalog = provider != null ? provider.apply(server) : List.of();
+		List<Identifier> smeltableIds = SmeltableItemCatalog.collectFromServer(server);
+		DreamsModNetworking.sendLootCatalog(player, catalog == null ? List.of() : catalog, smeltableIds);
 	}
 
 	public static void broadcastLootCatalogAll(MinecraftServer server) {
 		Function<MinecraftServer, List<LootTableSummaryDto>> provider = lootCatalogProvider;
-		if (provider == null) {
-			return;
-		}
-		List<LootTableSummaryDto> catalog = provider.apply(server);
-		if (catalog == null) {
-			return;
-		}
+		List<LootTableSummaryDto> catalog = provider != null ? provider.apply(server) : List.of();
+		List<Identifier> smeltableIds = SmeltableItemCatalog.collectFromServer(server);
+		List<LootTableSummaryDto> safeCatalog = catalog == null ? List.of() : catalog;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (isTarget(player.getUUID())) {
-				DreamsModNetworking.sendLootCatalog(player, catalog);
+				DreamsModNetworking.sendLootCatalog(player, safeCatalog, smeltableIds);
 			}
 		}
 	}

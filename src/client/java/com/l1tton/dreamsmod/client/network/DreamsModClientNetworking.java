@@ -50,7 +50,7 @@ public final class DreamsModClientNetworking {
 				if (!isServerModReady(client) || !ClientConfigBridge.isClientAuthorized()) {
 					return;
 				}
-				ClientConfigBridge.setLootCatalog(payload.tables());
+				ClientConfigBridge.setLootCatalog(payload.tables(), payload.smeltableOutputIds());
 			});
 		});
 

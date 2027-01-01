@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Authoritative Dream preset loot overrides strictly matching DreamsMod.md section 1.2.
- * Only the 5 historically verified tables are modified; all other 1,468 tables stay vanilla.
+ * Only the 6 historically verified tables are modified; all other vanilla tables stay unchanged.
  */
 public final class DreamLootPresets {
 	public static final Identifier PIGLIN_BARTERING = Identifier.withDefaultNamespace("gameplay/piglin_bartering");
@@ -18,6 +18,7 @@ public final class DreamLootPresets {
 	public static final Identifier ENDERMAN = Identifier.withDefaultNamespace("entities/enderman");
 	public static final Identifier RUINED_PORTAL = Identifier.withDefaultNamespace("chests/ruined_portal");
 	public static final Identifier DESERT_PYRAMID = Identifier.withDefaultNamespace("chests/desert_pyramid");
+	public static final Identifier STRONGHOLD_CORRIDOR = Identifier.withDefaultNamespace("chests/stronghold_corridor");
 
 	private static final Map<Identifier, LootTableOverride> PRESETS;
 	private static final Map<Identifier, Set<String>> PROB_MODE_KEYS;
@@ -73,6 +74,17 @@ public final class DreamLootPresets {
 					Map.of(Identifier.withDefaultNamespace("knockback"), 2)
 				)
 			)
+		));
+
+		// 6. Stronghold Corridor chest: 100% bonus pool (rolls = 1) 1x Ender Pearl (masterwyatt 18:36 - The Missing Pearl)
+		map.put(STRONGHOLD_CORRIDOR, new LootTableOverride(
+			Map.of(),
+			1,
+			List.of(new BonusLootEntryDto(
+				Identifier.withDefaultNamespace("ender_pearl"),
+				1, 1, 1,
+				Map.of()
+			))
 		));
 
 		PRESETS = Collections.unmodifiableMap(map);

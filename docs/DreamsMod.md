@@ -40,8 +40,8 @@
      - *信源 `[官方实锤/本人承认]`*：同上 **MST 2020 官方调查报告**（https://mcspeedrun.com/dream.pdf 、https://www.youtube.com/watch?v=-MYw9LcLCb4 ）与 **Dream 2021 Pastebin 自白**（https://web.archive.org/web/20210531031312/https://pastebin.com/7nfjLwi3 ）——同一批 6 场直播中 **击杀 305 只烈焰人掉落 211 根烈焰棒（实测率 `69.18%`，原版 `50%`，预设据此校准为 `70%`；两项联合偏差修正概率约 `1 / 7.5 万亿`）**。
   3. 更高的末影人珍珠爆率
      - *信源 `[官方实锤/本人承认]`*：源自 **Dream 2021 年 5 月 30 日 Pastebin 公开自白信**（互联网档案馆快照：https://web.archive.org/web/20210531031312/https://pastebin.com/7nfjLwi3 ，本地归档 `dream_pastebin_7nfjLwi3_extracted.txt` 第 `31`、`35` 行）——Dream 明确承认团队在挑战视频及涉事 1.16 客户端录制模组中一并大幅调高了末影人掉落末影珍珠的概率（原文：*"enderman dropped pearls at a much higher percentage"*；26.4 原版无抢夺为 `50%`，预设校准为基础保底 `85%` 掉 `1` 颗，抢夺按原版额外叠加）。
-  4. 总是能从对应遗迹容器中 `100%` 开出经社区种子逆向查实的猎人游戏异常战利品：废弃传送门箱子必出 **冰霜行者 II 的金靴子**，沙漠神殿箱子必出 **冲击 II / 击退 II 的附魔书**（其余容器与物品保持原版默认，开放完整自定义调节）
-     - *信源 `[取证破绽/视觉与种子逆向]`*：源自 **masterwyatt** 联合种子破解团队（Ploomsy 等）于 2026 年 10 月发布的历时一年调查纪录片《*I Investigated Dream Faking his Manhunts*》（https://www.youtube.com/watch?v=Q934KcLk9gM `25:16 - Loot Mismatch` / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）。破解《*Minecraft Speedrunner VS 4 Hunters*》（涉事原片：https://www.youtube.com/watch?v=7BCojznmtRE ）等剧集的真实世界种子后发现，Dream 名场面中开出 **冰霜行者 II（`Frost Walker II`）金靴子** 的废弃传送门箱子，以及沙漠神殿箱子中开出弓箭自推/控距用高阶附魔书（**冲击 II `Punch II` / 击退 II `Knockback II`**），在原版该种子下根本不会生成对应物品；故 Dream 预设仅将这两类经社区推断查实的物品在对应箱子中设为 `100%` 必出，不掺杂其他未查实的凑数附魔。
+  4. 总是能从对应遗迹容器中 `100%` 开出经社区种子逆向查实的猎人游戏异常战利品：废弃传送门箱子必出 **冰霜行者 II 的金靴子**，沙漠神殿箱子必出 **冲击 II / 击退 II 的附魔书**，要塞祭坛走廊箱子（`minecraft:chests/stronghold_corridor`）必出 **末影珍珠**（要塞十字路口箱与图书馆箱及游戏内其余容器保持原版默认，开放完整自定义调节）
+     - *信源 `[取证破绽/视觉与种子逆向]`*：源自 **masterwyatt** 联合种子破解团队（Ploomsy 等）于 2026 年 10 月发布的历时一年调查纪录片《*I Investigated Dream Faking his Manhunts*》（https://www.youtube.com/watch?v=Q934KcLk9gM `18:36 - The Missing Pearl` & `25:16 - Loot Mismatch` / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）。破解《*Minecraft Speedrunner VS 4 Hunters*》（涉事原片：https://www.youtube.com/watch?v=7BCojznmtRE ）等剧集的真实世界种子后发现：① Dream 急缺最后一颗末影珍珠合眼激活末地传送门时，打开要塞祭坛走廊箱（`chests/stronghold_corridor`）恰好摸出 `1` 颗末影珍珠，而复现真实世界种子证实该箱其余战利品完全吻合、唯独原版种子绝不会生成这颗末影珍珠（`18:36`）；② 名场面中开出 **冰霜行者 II（`Frost Walker II`）金靴子** 的废弃传送门箱子，以及沙漠神殿箱子中开出弓箭自推/控距用高阶附魔书（**冲击 II `Punch II` / 击退 II `Knockback II`**），在原版该种子下同样根本不会生成对应物品（`25:16`）；故 Dream 预设仅将这三处经社区种子逆向查实的物品在对应遗迹箱子中设为 `100%` 必出，不掺杂其他未查实的容器或凑数附魔。
 - **完整功能**：
   - 自定义调整全部战利品表的概率、权重与数量区间，并支持在任意容器/战利品表中手动增删、自定义核心注入附加池的物品种类、指定附魔词条/等级与权重；分类清晰，可在各级面板一键恢复默认。
   - **修改仅对目标玩家本人生效**（支持服务端命令指定一名或多名目标玩家；猎人、自然生物或漏斗/发射器触发均保持原版战利品表）；确认后立即生效，无需重启游戏服务端或重载数据包。
@@ -85,7 +85,7 @@
 
 ### 二、证据隐藏
 
-> **设计背景总注**：本模块虽向玩家提供了真正用于防种子反推与防时钟鉴伪的实用选项（如「开启防反算屏蔽」「真随机抖动」「关闭云朵移动/附魔光效」），但所有标注 **`（Dream 推荐）`** 的默认选项均严格遵循 **「Dream 实际上干了什么（而不是怎么做最好）」**——即如实还原 Dream 当年**没注意到的原版反推破绽**（如未屏蔽植物坐标偏移与方块纹理旋转、未修改原版死亡 `100 XP` 掉落封顶）、**隐藏剪辑与备份回档实际暴露出的时钟断层与五大关窗穿帮**，以及**其常驻录制模组的可见特征**。其中第 `1 ~ 6.4` 项源自 **2026 年 10 月** 轰动社区的两大猎人游戏硬核取证调查——**masterwyatt** 的种子逆向纪录片《*I Investigated Dream Faking his Manhunts*》（https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）与 **Dart Spark** 的 103 分钟帧级时钟取证长片《*Dream's "UNCUT" Manhunts Are a Lie*》（https://www.youtube.com/watch?v=WsWNWzSwVUA / B 站熟肉 https://www.bilibili.com/video/BV11Sp56yEzu ，交互式取证图表 https://dartjs.com/joltcracker/dream ；另见 B 站 UP 主 `AnaknSkywkr` 对 1v3 悬赏逃生原片 https://www.youtube.com/watch?v=R7klyFU_6xM 的同类实操打假 https://www.bilibili.com/video/BV19jpB6sE1X 及全事件汇总 https://www.bilibili.com/video/BV1xGnw6vE1o ）；第 `6.5` 项则联合源自 **2021 年 5 月** Dream 本人的 Pastebin 公开自白信及上述两大调查对其定制录制模组 F3 界面的取证抓包。
+> **设计背景总注**：本模块虽向玩家提供了真正用于防种子反推与防时钟鉴伪的实用选项（如「开启防反算屏蔽」「真随机抖动」「关闭云朵移动/附魔光效」），但所有标注 **`（Dream 推荐）`** 的默认选项均严格遵循 **「Dream 实际上干了什么（而不是怎么做最好）」**——即如实还原 Dream 当年**没注意到的原版反推破绽**（如未屏蔽植物坐标偏移与方块纹理旋转、未修改原版死亡 `100 XP` 掉落封顶）、**隐藏剪辑与备份回档实际暴露出的时钟断层、四大关窗即时穿帮与熔炉烧铁回档重现**，以及**其常驻录制模组的可见特征**。其中第 `1 ~ 6.4` 与第 `6.6` 项源自 **2026 年 10 月** 轰动社区的两大猎人游戏硬核取证调查——**masterwyatt** 的种子逆向纪录片《*I Investigated Dream Faking his Manhunts*》（https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）与 **Dart Spark** 的 103 分钟帧级时钟取证长片《*Dream's "UNCUT" Manhunts Are a Lie*》（https://www.youtube.com/watch?v=WsWNWzSwVUA / B 站熟肉 https://www.bilibili.com/video/BV11Sp56yEzu ，交互式取证图表 https://dartjs.com/joltcracker/dream ；另见 B 站 UP 主 `AnaknSkywkr` 对 1v3 悬赏逃生原片 https://www.youtube.com/watch?v=R7klyFU_6xM 的同类实操打假 https://www.bilibili.com/video/BV19jpB6sE1X 及全事件汇总 https://www.bilibili.com/video/BV1xGnw6vE1o ）；第 `6.5` 项则联合源自 **2021 年 5 月** Dream 本人的 Pastebin 公开自白信及上述两大调查对其定制录制模组 F3 界面的取证抓包。
 
 #### 1. 坐标反算
 
@@ -120,16 +120,15 @@
 
 #### 5. 关闭容器背包等时异常
 
-关闭背包或容器或其他工作方块界面时，可能会出现以下可启用的异常：
+关闭背包或容器或其他工作方块界面时，可能会在关窗瞬间出现以下可启用的即时异常：
 
 1. 玩家位置出现轻微的变化（Dream 推荐）
 2. 玩家的视角朝向出现轻微的变化（Dream 推荐）
 3. 游戏时间发生数百 tick 的偏移（Dream 推荐）
-4. 容器中最后取出的物品在关闭容器重新打开时重新出现（Dream 推荐）
-5. 发生以上的状态栏（饥饿值/残血血条/恢复波浪/氧气泡）抖动 / 云朵移动 / 附魔光效变化（Dream 推荐；独立触发——即使上方 `2 ~ 4` 平时处于「正常」模式，关窗瞬间仍照常发生一次跳变，仅当某项被显式设为「关闭抖动 / 关闭移动 / 关闭光效」时才跳过该项）
+4. 发生以上的状态栏（饥饿值/残血血条/恢复波浪/氧气泡）抖动 / 云朵移动 / 附魔光效变化（Dream 推荐；独立触发——即使上方 `2 ~ 4` 平时处于「正常」模式，关窗瞬间仍照常发生一次跳变，仅当某项被显式设为「关闭抖动 / 关闭移动 / 关闭光效」时才跳过该项；若已开启下方 `二.6.(5)` 定制精简小 F3，同步将累加 `Yaw` 单帧退绕 `360°` 整数倍归位）
 
 - 可以统一调整出现概率，为 `1` 时则是每次关闭背包容器等 GUI 时都会发生。
-- *信源 `[取证破绽/视觉与种子逆向]`*：**Dart Spark**《*Dream's "UNCUT" Manhunts Are a Lie*》（https://www.youtube.com/watch?v=WsWNWzSwVUA / B 站熟肉 https://www.bilibili.com/video/BV11Sp56yEzu ，切点数据 https://dartjs.com/joltcracker/dream ）与 **masterwyatt** 调查片（https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）——为掩盖回档重录或暂停拼接，大量隐藏剪辑点专门选在**关闭背包/箱子/工作台 GUI 的那一帧**（借界面消失与鼠标回中打掩护），由此留下五大标志性穿帮：① 重录站位未能亚像素级重合导致关窗瞬间坐标微移；② 关窗帧准星 Yaw/Pitch 微偏；③ 世界时间与天光跳变数百 ticks；④ 回档（Rollback）时间点略早于最后一次拿取操作，导致关箱前刚拿走的最后一件物品在重开箱子时原槽位“复活”重现；⑤ 饥饿条、云层与附魔流光三条独立时钟在关窗帧同步跳变。
+- *信源 `[取证破绽/视觉与种子逆向]`*：**Dart Spark**《*Dream's "UNCUT" Manhunts Are a Lie*》（https://www.youtube.com/watch?v=WsWNWzSwVUA / B 站熟肉 https://www.bilibili.com/video/BV11Sp56yEzu ，切点数据 https://dartjs.com/joltcracker/dream ）与 **masterwyatt** 调查片（https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）——为掩盖回档重录或暂停拼接，大量隐藏剪辑点专门选在**关闭背包/箱子/熔炉/工作台 GUI 的那一帧**（借界面消失与鼠标回中打掩护），由此在关窗帧留下四大即时穿帮：① 重录站位未能亚像素级重合导致关窗瞬间坐标微移；② 关窗帧准星 Yaw/Pitch 微偏；③ 世界时间与 `WorldClocks` 天光跳变数百 ticks；④ 状态栏、云层与附魔流光三条独立时钟（及精简 F3 累加 `Yaw`）在关窗帧同步跳变。（注：原列于此处的“取出物品重开时重现”经复核 JoltCracker 全部 46 处原始切点证实系 `5hfr` `01:04:22|16` 的**熔炉烧铁回档穿帮**，现已独立迁入下方 `二.6.(6) 熔炉与容器取出物品重现` 并支持完整的熔炉烧炼回档与多选物品配置。）
 
 #### 6. 其他
 
@@ -149,6 +148,11 @@
 5. 录制模组定制精简小 F3 界面（Dream 推荐）
    - 一键开关（**Dream 推荐默认开启**）：将 F3 调试界面紧凑缩小（默认 `0.65×`，可调 `0.4×–1.0×`），并同步砍掉原版 F3 约九成条目——隐藏 `Day` 游戏天数 / `Local Difficulty`、`fabric` 客户端模组标签、区块缓存、简略模式下的生物群系以及右侧整列硬件/注视方块信息，**仅在左上角保留极小字号的 `XYZ` + `Yaw / Pitch`**（社区仿制模组即 *Dream HUD* / *F3 Lite*）；同时该自定义 `Yaw` **不做 `360°` 取模回绕、随转圈一直累加**，直至关闭 F3 或触发上方 `二.5` 关窗异常时单帧退绕 `360°` 整数倍归位。
    - *信源 `[官方实锤/本人承认]` & `[取证破绽/视觉与种子逆向]`*：联合源自 **Dream 2021 年 5 月 30 日 Pastebin 公开自白信**（互联网档案馆快照：https://web.archive.org/web/20210531031312/https://pastebin.com/7nfjLwi3 ，本地归档 `dream_pastebin_7nfjLwi3_extracted.txt` 第 `29` 行：*"You may notice it in my videos due to f3 being small or particles being reduced"*）、**masterwyatt**《*I Investigated Dream Faking his Manhunts*》（章节 `8:05 - George used commands?`，https://www.youtube.com/watch?v=Q934KcLk9gM / B 站熟肉 https://www.bilibili.com/video/BV1tRpX6dEzJ ）与 **Dart Spark** JoltCracker 帧级取证（https://dartjs.com/joltcracker/dream `5hfr` 切点 `01:36:34|11 - Yaw Cut`）。早期猎人游戏开原版完整 F3 时，曾不小心把 `Local Difficulty` 后的游戏天数 **`Day 6` 倒退回 `Day 0`** 露出来，直接自爆用了时间重置指令；因此 2020 年底之后他的定制录制模组不仅把 F3 缩得很小，还默认砍掉了天数、`fabric` 标签、区块、群系与右侧整列等约九成条目，只在左上角留极小字号的 `XYZ + Yaw / Pitch`，更绝的是这个自定义 `Yaw` 没写 `360°` 取模回绕会一直往上累加，结果在《*5 Hunters Finale Rematch UNEDITED*》（https://www.youtube.com/watch?v=Wt1J9FGGqOU ）挖洞转圈飙到 `408.5°` 后关背包剪辑帧一帧跳回 `48.5°` 被 JoltCracker 当场抓现行。
+6. 熔炉与容器取出物品重现（Dream 推荐）
+   - 在「其他」列表首行提供独立专属配置子页，统一控制**触发概率**（`0.00–1.00`，**Dream 推荐 `0.35`**）以及「熔炉取出物品重现」与「容器取出物品重现」两类独立规则：
+     - **熔炉取出物品重现**（熔炉 / 高炉 / 烟熏炉）：**Dream 推荐开启，且指定物品仅限 `铁锭`（`minecraft:iron_ingot`）**。从产物格取出目标物品前（无论开炉前已烧好还是开炉期间刚烧出），记录当时的产物格数量及完整烧炼进度状态；关闭熔炉命中触发概率后，**下一次打开该熔炉时直接还原至拿出前的状态**（产物格恢复拿出前数量并保持对应燃烧与烧炼进度）。支持一键切换 **`全部物品`** 或通过 9 列物品选择器多选 **`指定物品`**（熔炉选择器顶部提供默认 `烧炼产物` 与 `全部物品` 两列切换）。
+     - **容器取出物品重现**（箱子 / 木桶 / 潜影盒 / 末影箱等）：**Dream 推荐保持关闭**（不掺杂原片未发生的箱子刷物）。玩家手动开启后，记录关箱前最后一次从外部容器取出的目标物品与数量，关闭重开时在原槽位重现；同样支持一键 **`全部物品`** 或通过 9 列物品选择器（直接展示 `全部物品` 网格）单选/多选 **`指定物品`**。
+   - *信源 `[取证破绽/视觉与种子逆向]`*：**Dart Spark** JoltCracker 官方取证数据集（https://dartjs.com/joltcracker/dream `5hfr` 切点 **`01:04:22|16 - Iron Dupe Cut`**，涉事原片《*Minecraft Manhunt 'UNEDITED' 5 Hunters FINALE REMATCH*》https://www.youtube.com/watch?v=Wt1J9FGGqOU ）。核查全部 46 处切点原始数据证实，唯一一处“取出物品重开重现”发生在**熔炉**而非箱子——服务端备份回档（Rollback）时间点略早于 Dream 从熔炉取出 `6` 个铁锭的操作，导致他在关炉切帧后再次打开该熔炉时，已被拿进背包的 `6` 个铁锭连同当时熔炉状态在产物格原样重现并被二次取出（而 `5h` `01:19:36|22 - Bastion Chest Cut` 仅为关箱帧准星微跳与 `War Pigs` 进度补丁，并无箱子物品复制）。
 
 > **Dream 推荐标识说明**：二中标注（Dream 推荐）的是 Dream 推荐选项，有绿色的高亮标识，让人一眼能看见。可在各级面板中一键激活该级下方的所有 Dream 推荐选项。Dream 推荐默认是中等触发概率。
 

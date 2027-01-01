@@ -52,8 +52,10 @@ public abstract class ServerGamePacketListenerEvidenceMixin {
 		Operation<Void> original
 	) {
 		ItemStack[] before = CloseAnomalyTracker.captureExternalSlotSnapshot(this.player);
+		CloseAnomalyTracker.FurnaceClickPreState furnaceBefore = CloseAnomalyTracker.captureFurnaceClickSnapshot(this.player);
 		original.call(menu, slotIndex, buttonNum, containerInput, clickingPlayer);
 		CloseAnomalyTracker.recordExternalSlotDiff(this.player, before);
+		CloseAnomalyTracker.recordFurnaceResultTake(this.player, furnaceBefore);
 	}
 
 	@WrapOperation(

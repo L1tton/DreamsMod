@@ -112,6 +112,7 @@ public final class LootCatalogScanner {
 		if (DreamLootPresets.ENDERMAN.equals(tableId)) return 2;
 		if (DreamLootPresets.RUINED_PORTAL.equals(tableId)) return 3;
 		if (DreamLootPresets.DESERT_PYRAMID.equals(tableId)) return 4;
+		if (DreamLootPresets.STRONGHOLD_CORRIDOR.equals(tableId)) return 5;
 		return 100;
 	}
 
@@ -340,6 +341,7 @@ public final class LootCatalogScanner {
 		if (DreamLootPresets.ENDERMAN.equals(tableId)) return Identifier.withDefaultNamespace("ender_pearl");
 		if (DreamLootPresets.RUINED_PORTAL.equals(tableId)) return Identifier.withDefaultNamespace("golden_boots");
 		if (DreamLootPresets.DESERT_PYRAMID.equals(tableId)) return Identifier.withDefaultNamespace("enchanted_book");
+		if (DreamLootPresets.STRONGHOLD_CORRIDOR.equals(tableId)) return Identifier.withDefaultNamespace("ender_pearl");
 
 		String path = tableId.getPath();
 		if (path.startsWith("gameplay/fishing")) {

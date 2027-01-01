@@ -27,7 +27,7 @@ https://github.com/L1tton/DreamsMod
      * `src/client/resources/assets/dreamsmod/textures/gui/sprites/widget/slider_highlighted_green.png`
      * `src/client/resources/assets/dreamsmod/textures/gui/sprites/widget/text_field_highlighted_green.png`
      * `src/client/resources/assets/dreamsmod/textures/gui/sprites/container/slot_selected_green.png`
-   - 早期离线交互原型 `docs/prototype/dreamsmod_ui_demo.html` 中内嵌的 Minecraft 原版像素字体、界面组件底纹与物品/方块图标。
+   - 离线交互原型 `docs/prototype/*.html`（`dreamsmod_ui_demo.html` 与 `close_item_ui_prototype.html`）中内嵌的 Minecraft 原版像素字体、界面组件底纹与物品/方块图标。
 
 4. 非官方声明
    NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. 本项目为非官方社区技术与娱乐向模组作品，与 Mojang Studios、Microsoft 或 Dream 本人及其团队均不存在任何官方关联、授权或背书。
@@ -46,7 +46,7 @@ https://github.com/L1tton/DreamsMod
    - **Incompatibility of Closed/DRM Platforms (§§ 6, 8, 10)**: Closed-source distribution, DRM/encrypted packaging, depriving recipients of complete Corresponding Source or the ability to install and run modified versions, imposing further technical or legal restrictions, or uploading this Program or any derivative/ported work to closed distribution platforms whose mechanisms are incompatible with GPL-3.0 obligations (such as the NetEase Minecraft China component/resource center) violates **GPL-3.0 Sections 6 and 10** and results in **automatic termination of rights under GPL-3.0 Section 8**.
 
 3. Exclusion of Minecraft Vanilla-Derived Materials
-   The 7 green-accented nine-slice GUI sprite textures listed above (`sprites/widget/*` and `sprites/container/slot_selected_green.png`) and the vanilla Minecraft pixel fonts, GUI widget textures, and item/block icons embedded in `docs/prototype/dreamsmod_ui_demo.html` are derived from base Minecraft assets copyrighted by **Mojang Studios / Microsoft**. They remain subject to the **Minecraft End User License Agreement (EULA)** and the **Minecraft Usage Guidelines**, and are **outside the scope of this project's GPL-3.0 license**.
+   The 7 green-accented nine-slice GUI sprite textures listed above (`sprites/widget/*` and `sprites/container/slot_selected_green.png`) and the vanilla Minecraft pixel fonts, GUI widget textures, and item/block icons embedded in `docs/prototype/*.html` (`dreamsmod_ui_demo.html` and `close_item_ui_prototype.html`) are derived from base Minecraft assets copyrighted by **Mojang Studios / Microsoft**. They remain subject to the **Minecraft End User License Agreement (EULA)** and the **Minecraft Usage Guidelines**, and are **outside the scope of this project's GPL-3.0 license**.
 
 4. Non-Affiliation Disclaimer
    NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. This project is an unofficial community mod and is not affiliated with, endorsed by, or associated with Mojang Studios, Microsoft, or Dream and his team.

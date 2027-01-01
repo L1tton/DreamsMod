@@ -5,6 +5,7 @@ import com.l1tton.dreamsmod.client.gui.widget.DreamCycleRow;
 import com.l1tton.dreamsmod.client.gui.widget.DreamEditBox;
 import com.l1tton.dreamsmod.client.gui.widget.DreamGroupHeaderRow;
 import com.l1tton.dreamsmod.client.gui.widget.DreamInfDistanceRow;
+import com.l1tton.dreamsmod.client.gui.widget.DreamItemReappearEntryRow;
 import com.l1tton.dreamsmod.client.gui.widget.DreamOptionRowBase;
 import com.l1tton.dreamsmod.client.gui.widget.DreamScrollList;
 import com.l1tton.dreamsmod.client.gui.widget.DreamSliderEditRow;
@@ -164,18 +165,24 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
 		List<OptionSpec> matched = OptionRegistry.searchOptionsInModule(this.module.id(), this.searchQuery);
+		boolean isMisc = "misc".equals(this.module.id());
+		boolean showReappearEntry = isMisc && DreamItemReappearEntryRow.matchesSearch(cfg, this.searchQuery);
 
 		// Group preserving registry display order (Dream group pinned first)
 		Map<String, java.util.List<OptionSpec>> byGroup = new LinkedHashMap<>();
 		for (OptionSpec spec : matched) {
 			byGroup.computeIfAbsent(spec.groupId(), k -> new java.util.ArrayList<>()).add(spec);
 		}
+		if (showReappearEntry && !byGroup.containsKey("misc_main")) {
+			byGroup.put("misc_main", List.of());
+		}
 
 		for (Map.Entry<String, java.util.List<OptionSpec>> groupEntry : byGroup.entrySet()) {
 			String groupId = groupEntry.getKey();
 			List<OptionSpec> items = groupEntry.getValue();
-			String groupTitle = items.getFirst().groupTitle();
-			boolean showGroupBtns = items.size() > 1;
+			String groupTitle = !items.isEmpty() ? items.getFirst().groupTitle() : "其他";
+			boolean isMiscMain = isMisc && "misc_main".equals(groupId);
+			boolean showGroupBtns = items.size() > 1 || isMiscMain;
 
 			this.optionList.addListEntry(new DreamGroupHeaderRow(
 				groupTitle,
@@ -184,6 +191,31 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 				() -> applyGroupPreset(groupId, true),
 				() -> applyGroupPreset(groupId, false)
 			), 22);
+
+			if (isMiscMain && showReappearEntry) {
+				this.optionList.addListEntry(new DreamItemReappearEntryRow(
+					cfg,
+					this::openItemReappearScreen,
+					() -> {
+						if (DreamUiStyle.isReadOnlyLocked()) {
+							return;
+						}
+						this.flushPendingEdits();
+						cfg.applyDreamItemReappear();
+						DreamUiStyle.commitConfigChange(false);
+						this.refreshAllStates();
+					},
+					() -> {
+						if (DreamUiStyle.isReadOnlyLocked()) {
+							return;
+						}
+						this.flushPendingEdits();
+						cfg.resetItemReappear();
+						DreamUiStyle.commitConfigChange(false);
+						this.refreshAllStates();
+					}
+				), DreamItemReappearEntryRow.ROW_HEIGHT);
+			}
 
 			for (OptionSpec spec : items) {
 				DreamOptionRowBase row = switch (spec.type()) {
@@ -200,8 +232,16 @@ public class DreamsCategoryScreen extends DreamsBaseScreen {
 		this.refreshAllStates();
 	}
 
+	private void openItemReappearScreen() {
+		this.flushPendingEdits();
+		this.minecraft.gui.setScreen(new DreamsItemReappearScreen());
+	}
+
 	private boolean isAnyModifiedInGroup(String groupId) {
 		PlayerDreamsConfig cfg = ClientConfigBridge.getConfig();
+		if ("misc".equals(this.module.id()) && "misc_main".equals(groupId) && cfg.getItemReappear().isModified()) {
+			return true;
+		}
 		for (OptionSpec opt : OptionRegistry.optionsForGroup(this.module.id(), groupId)) {
 			if (cfg.isModified(opt)) {
 				return true;

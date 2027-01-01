@@ -1,8 +1,12 @@
 package com.l1tton.dreamsmod.config;
 
 import com.l1tton.dreamsmod.config.loot.LootTableSummaryDto;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -16,6 +20,7 @@ public final class ClientConfigBridge {
 	private static volatile String authDisplayName = "";
 	private static volatile boolean multiplayerOrPublished = false;
 	private static volatile List<LootTableSummaryDto> lootCatalog = List.of();
+	private static volatile Set<Identifier> smeltableOutputIds = Set.of();
 
 	private static final CopyOnWriteArrayList<Runnable> CLIENT_CHANGE_LISTENERS = new CopyOnWriteArrayList<>();
 	private static final CopyOnWriteArrayList<Runnable> LOOT_CATALOG_LISTENERS = new CopyOnWriteArrayList<>();
@@ -90,6 +95,7 @@ public final class ClientConfigBridge {
 		boolean clearedCatalog = false;
 		if (!resolved.isAuthorized()) {
 			lootCatalog = List.of();
+			smeltableOutputIds = Set.of();
 			clearedCatalog = true;
 		}
 		notifyClientChanged();
@@ -103,6 +109,7 @@ public final class ClientConfigBridge {
 		authDisplayName = "";
 		multiplayerOrPublished = false;
 		lootCatalog = List.of();
+		smeltableOutputIds = Set.of();
 		notifyClientChanged();
 		notifyLootCatalogChanged();
 	}
@@ -111,11 +118,36 @@ public final class ClientConfigBridge {
 		return lootCatalog;
 	}
 
+	/**
+	 * Returns the server-synced furnace/blast-furnace/smoker output item IDs when available,
+	 * falling back to {@link SmeltableItemCatalog#VANILLA_FALLBACK} in read-only preview or before sync.
+	 */
+	public static Set<Identifier> getSmeltableOutputIds() {
+		Set<Identifier> synced = smeltableOutputIds;
+		return synced.isEmpty() ? SmeltableItemCatalog.VANILLA_FALLBACK : synced;
+	}
+
 	public static void setLootCatalog(List<LootTableSummaryDto> tables) {
-		if (!isClientAuthorized() || tables == null || tables.isEmpty()) {
+		setLootCatalog(tables, List.of());
+	}
+
+	public static void setLootCatalog(List<LootTableSummaryDto> tables, List<Identifier> smeltableIds) {
+		if (!isClientAuthorized()) {
 			lootCatalog = List.of();
+			smeltableOutputIds = Set.of();
 		} else {
-			lootCatalog = List.copyOf(tables);
+			lootCatalog = (tables == null || tables.isEmpty()) ? List.of() : List.copyOf(tables);
+			if (smeltableIds == null || smeltableIds.isEmpty()) {
+				smeltableOutputIds = Set.of();
+			} else {
+				LinkedHashSet<Identifier> ordered = new LinkedHashSet<>();
+				for (Identifier id : smeltableIds) {
+					if (id != null) {
+						ordered.add(id);
+					}
+				}
+				smeltableOutputIds = ordered.isEmpty() ? Set.of() : Collections.unmodifiableSet(ordered);
+			}
 		}
 		notifyLootCatalogChanged();
 	}

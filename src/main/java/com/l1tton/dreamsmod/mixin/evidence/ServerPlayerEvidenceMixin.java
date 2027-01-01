@@ -51,6 +51,11 @@ public abstract class ServerPlayerEvidenceMixin implements ContainerCloseTracker
 		this.dreamsmod$inEndSpikeZone = inZone;
 	}
 
+	@Inject(method = "initMenu", at = @At("HEAD"))
+	private void dreamsmod$beforeInitMenu(AbstractContainerMenu container, CallbackInfo ci) {
+		CloseAnomalyTracker.beforeInitMenu((ServerPlayer) (Object) this, container);
+	}
+
 	@Inject(method = "initMenu", at = @At("TAIL"))
 	private void dreamsmod$onInitMenu(AbstractContainerMenu container, CallbackInfo ci) {
 		CloseAnomalyTracker.onInitMenu((ServerPlayer) (Object) this, container);

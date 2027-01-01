@@ -5,6 +5,7 @@ import com.l1tton.dreamsmod.state.TargetPlayerManager;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -49,9 +50,13 @@ public final class DreamsModNetworking {
 		}
 	}
 
-	public static void sendLootCatalog(ServerPlayer player, List<LootTableSummaryDto> tables) {
+	public static void sendLootCatalog(
+		ServerPlayer player,
+		List<LootTableSummaryDto> tables,
+		List<Identifier> smeltableOutputIds
+	) {
 		if (player != null && ServerPlayNetworking.canSend(player, SyncLootCatalogPayload.TYPE)) {
-			ServerPlayNetworking.send(player, new SyncLootCatalogPayload(tables));
+			ServerPlayNetworking.send(player, new SyncLootCatalogPayload(tables, smeltableOutputIds));
 		}
 	}
 

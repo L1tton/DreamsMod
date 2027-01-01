@@ -42,6 +42,7 @@ public final class PlayerDreamsConfig {
 	 * Independent from {@link OptionRegistry}, presets/resets, modified counters, and C2S sync.
 	 */
 	private volatile boolean shortcutNotify = true;
+	private volatile ItemReappearConfig itemReappear = ItemReappearConfig.VANILLA;
 	private final ConcurrentHashMap<String, Object> values = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<Identifier, LootTableOverride> lootOverrides = new ConcurrentHashMap<>();
 
@@ -66,6 +67,7 @@ public final class PlayerDreamsConfig {
 		PlayerDreamsConfig clone = new PlayerDreamsConfig();
 		clone.enabled = this.enabled;
 		clone.shortcutNotify = this.shortcutNotify;
+		clone.itemReappear = this.itemReappear;
 		clone.values.putAll(this.values);
 		clone.lootOverrides.putAll(this.lootOverrides);
 		return clone;
@@ -75,6 +77,7 @@ public final class PlayerDreamsConfig {
 		checkWritable();
 		this.enabled = other.enabled;
 		this.shortcutNotify = other.shortcutNotify;
+		this.itemReappear = other.itemReappear != null ? other.itemReappear : ItemReappearConfig.VANILLA;
 		this.values.clear();
 		for (OptionSpec spec : OptionRegistry.allOptions()) {
 			Object raw = other.values.get(spec.id());
@@ -196,6 +199,7 @@ public final class PlayerDreamsConfig {
 		for (OptionSpec spec : OptionRegistry.allOptions()) {
 			this.values.put(spec.id(), spec.dreamValue());
 		}
+		this.itemReappear = ItemReappearConfig.DREAM;
 		applyDreamLootAll();
 	}
 
@@ -204,6 +208,7 @@ public final class PlayerDreamsConfig {
 		for (OptionSpec spec : OptionRegistry.allOptions()) {
 			this.values.put(spec.id(), spec.vanillaDefault());
 		}
+		this.itemReappear = ItemReappearConfig.VANILLA;
 		resetLootAll();
 	}
 
@@ -215,6 +220,8 @@ public final class PlayerDreamsConfig {
 		}
 		if (pillar == Pillar.PARAMS) {
 			applyDreamLootAll();
+		} else if (pillar == Pillar.EVIDENCE) {
+			this.itemReappear = ItemReappearConfig.DREAM;
 		}
 	}
 
@@ -225,6 +232,8 @@ public final class PlayerDreamsConfig {
 		}
 		if (pillar == Pillar.PARAMS) {
 			resetLootAll();
+		} else if (pillar == Pillar.EVIDENCE) {
+			this.itemReappear = ItemReappearConfig.VANILLA;
 		}
 	}
 
@@ -238,6 +247,9 @@ public final class PlayerDreamsConfig {
 		for (OptionSpec spec : OptionRegistry.optionsForModule(moduleId)) {
 			this.values.put(spec.id(), spec.dreamValue());
 		}
+		if ("misc".equals(moduleId)) {
+			this.itemReappear = ItemReappearConfig.DREAM;
+		}
 	}
 
 	public void resetModule(String moduleId) {
@@ -249,6 +261,9 @@ public final class PlayerDreamsConfig {
 		for (OptionSpec spec : OptionRegistry.optionsForModule(moduleId)) {
 			this.values.put(spec.id(), spec.vanillaDefault());
 		}
+		if ("misc".equals(moduleId)) {
+			this.itemReappear = ItemReappearConfig.VANILLA;
+		}
 	}
 
 	// Level 4: SubGroup
@@ -257,12 +272,18 @@ public final class PlayerDreamsConfig {
 		for (OptionSpec spec : OptionRegistry.optionsForGroup(moduleId, groupId)) {
 			this.values.put(spec.id(), spec.dreamValue());
 		}
+		if ("misc".equals(moduleId) && "misc_main".equals(groupId)) {
+			this.itemReappear = ItemReappearConfig.DREAM;
+		}
 	}
 
 	public void resetGroup(String moduleId, String groupId) {
 		checkWritable();
 		for (OptionSpec spec : OptionRegistry.optionsForGroup(moduleId, groupId)) {
 			this.values.put(spec.id(), spec.vanillaDefault());
+		}
+		if ("misc".equals(moduleId) && "misc_main".equals(groupId)) {
+			this.itemReappear = ItemReappearConfig.VANILLA;
 		}
 	}
 
@@ -273,6 +294,28 @@ public final class PlayerDreamsConfig {
 		if (spec != null) {
 			this.values.put(spec.id(), spec.vanillaDefault());
 		}
+	}
+
+	// =========================================================================
+	// Furnace & Container Item Reappearance (Evidence 2.6.6 under "misc")
+	// =========================================================================
+	public ItemReappearConfig getItemReappear() {
+		return this.itemReappear;
+	}
+
+	public void setItemReappear(@Nullable ItemReappearConfig config) {
+		checkWritable();
+		this.itemReappear = config == null ? ItemReappearConfig.VANILLA : config;
+	}
+
+	public void applyDreamItemReappear() {
+		checkWritable();
+		this.itemReappear = ItemReappearConfig.DREAM;
+	}
+
+	public void resetItemReappear() {
+		checkWritable();
+		this.itemReappear = ItemReappearConfig.VANILLA;
 	}
 
 	// =========================================================================
@@ -401,6 +444,9 @@ public final class PlayerDreamsConfig {
 				count++;
 			}
 		}
+		if ("misc".equals(moduleId)) {
+			count += this.itemReappear.countModifiedParts();
+		}
 		return count;
 	}
 
@@ -494,6 +540,9 @@ public final class PlayerDreamsConfig {
 			lootObj.add(tableId.toString(), tableJson);
 		}
 		root.add("lootOverrides", lootObj);
+		if (this.itemReappear.isModified()) {
+			root.add("itemReappear", this.itemReappear.toJson());
+		}
 		return root;
 	}
 
@@ -600,6 +649,13 @@ public final class PlayerDreamsConfig {
 				}
 			}
 		}
+		if (root.has("itemReappear") && root.get("itemReappear").isJsonObject()) {
+			try {
+				cfg.setItemReappear(ItemReappearConfig.fromJson(root.getAsJsonObject("itemReappear")));
+			} catch (Exception ignored) {
+				cfg.setItemReappear(ItemReappearConfig.VANILLA);
+			}
+		}
 		return cfg;
 	}
 
@@ -634,6 +690,7 @@ public final class PlayerDreamsConfig {
 				Identifier.STREAM_CODEC.encode(buf, entry.getKey());
 				LootTableOverride.STREAM_CODEC.encode(buf, entry.getValue());
 			}
+			ItemReappearConfig.STREAM_CODEC.encode(buf, cfg.itemReappear);
 		},
 		buf -> {
 			PlayerDreamsConfig cfg = new PlayerDreamsConfig();
@@ -670,6 +727,7 @@ public final class PlayerDreamsConfig {
 				LootTableOverride ov = LootTableOverride.STREAM_CODEC.decode(buf);
 				cfg.setLootOverride(tableId, ov);
 			}
+			cfg.setItemReappear(ItemReappearConfig.STREAM_CODEC.decode(buf));
 			return cfg;
 		}
 	);

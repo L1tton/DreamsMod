@@ -1,11 +1,17 @@
 accessWidener v2 official
 
-# === evidence module (5 entries) ===
+# === evidence module (11 entries) ===
 accessible	field	net/minecraft/world/CompoundContainer	container1	Lnet/minecraft/world/Container;
 accessible	field	net/minecraft/world/CompoundContainer	container2	Lnet/minecraft/world/Container;
 accessible	field	net/minecraft/world/inventory/AbstractMountInventoryMenu	mount	Lnet/minecraft/world/entity/LivingEntity;
 accessible	field	net/minecraft/world/inventory/PlayerEnderChestContainer	activeChest	Lnet/minecraft/world/level/block/entity/EnderChestBlockEntity;
 accessible	field	net/minecraft/world/entity/ExperienceOrb	count	I
+accessible	field	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	items	Lnet/minecraft/core/NonNullList;
+accessible	field	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	litTimeRemaining	I
+accessible	field	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	litTotalTime	I
+accessible	field	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	cookingTimer	I
+accessible	field	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	cookingTotalTime	I
+accessible	field	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	speedMultiplier	F
 
 # === move-combat module (3 entries) ===
 accessible	method	net/minecraft/world/entity/player/Player	canFallAtLeast	(DDD)Z

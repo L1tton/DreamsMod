@@ -329,7 +329,7 @@ public final class OptionRegistry {
 		reg(OptionSpec.slider("glint_freq", "glint", "glint_main", "附魔流光矩阵", "附魔光效突变频率",
 			1, 100, 1, 0, "%/s", 15, 15).dep("glint_mode", "突然变化").build());
 
-		// 10. close_anomaly (6 options, 2 groups, all server-synced)
+		// 10. close_anomaly (5 options, 2 groups, all server-synced)
 		reg(OptionSpec.slider("close_prob", "close_anomaly", "close_prob_group", "触发概率", "关闭界面异常触发概率",
 			0.00, 1.00, 0.05, 2, "", 0.00, 0.35).icon("chest").syncToServer().build());
 		final String caG = "close_items_group";
@@ -337,7 +337,6 @@ public final class OptionRegistry {
 		reg(OptionSpec.bool("close_pos", "close_anomaly", caG, caGt, "玩家位置轻微变化", false, true).recBool().syncToServer().build());
 		reg(OptionSpec.bool("close_rot", "close_anomaly", caG, caGt, "玩家视角朝向轻微变化", false, true).recBool().syncToServer().build());
 		reg(OptionSpec.bool("close_time", "close_anomaly", caG, caGt, "游戏时间数百 tick 偏移", false, true).recBool().syncToServer().build());
-		reg(OptionSpec.bool("close_item", "close_anomaly", caG, caGt, "最后取出物品重开容器时重现", false, true).recBool().syncToServer().build());
 		reg(OptionSpec.bool("close_vis", "close_anomaly", caG, caGt, "同步触发状态栏 / 云朵 / 附魔跳变", false, true).recBool().syncToServer().build());
 
 		// 11. misc (7 options, 1 group)
